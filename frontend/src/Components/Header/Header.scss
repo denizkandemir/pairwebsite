@@ -208,8 +208,12 @@
         z-index: 1;
         display: grid;
         grid-template-columns: 1.05fr 0.95fr;
-        // gap: 56px; // eski değer
-        gap: 5px;
+        gap: 56px;
+
+        // 3D animasyonlu tasarımda sütunlar arası boşluk dar tutulur (galaksi kırpılmasın)
+        &.header-content-container--animated {
+            gap: 5px;
+        }
         align-items: center;
         .header-texts-container {
             max-width: 650px;

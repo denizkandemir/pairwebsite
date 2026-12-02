@@ -163,16 +163,11 @@
 // Content Grid
 .article-content-grid {
     display: grid;
-    grid-template-columns: 1fr 400px;
-    gap: 50px;
+    // Kenar kutusu kaldırıldı; içerik sütunu tam genişlikte
+    grid-template-columns: minmax(0, 1fr);
     margin-top: 0;
     position: relative;
     z-index: 2;
-
-    @media(max-width: 1024px) {
-        grid-template-columns: 1fr;
-        gap: 40px;
-    }
 }
 
 // Main Content (Left Column)
@@ -232,9 +227,26 @@
 
     .article-meta-info {
         display: flex;
-        gap: 30px;
+        align-items: center;
+        gap: 14px 30px;
         margin-bottom: 40px;
         flex-wrap: wrap;
+
+        // Kenar kutusundan taşınan kategori etiketi
+        .article-category-tag {
+            display: inline-flex;
+            align-items: center;
+            padding: 6px 14px;
+            border-radius: 999px;
+            background: rgba(79, 195, 247, 0.1);
+            border: 1px solid rgba(79, 195, 247, 0.3);
+            color: #cdefff;
+            font-family: styles.$font-ui;
+            font-weight: styles.$fw-button;
+            font-size: 13px;
+            letter-spacing: 0.5px;
+            text-transform: uppercase;
+        }
 
         .meta-item {
             display: flex;
@@ -332,14 +344,83 @@
         }
 
         .article-description {
+            // Giriş paragrafları tam metnin üstünde, biraz daha belirgin
+            margin-bottom: 1.4em;
+
             p {
-                font-size: 16px;
-                line-height: 1.8;
-                color: rgba(255, 255, 255, 0.8);
-                margin-bottom: 15px;
+                font-size: 17px;
+                line-height: 1.75;
+                color: rgba(255, 255, 255, 0.92);
+                margin-bottom: 1.1em;
 
                 &:last-child {
                     margin-bottom: 0;
+                }
+
+                @media(max-width: 768px) {
+                    font-size: 16px;
+                }
+            }
+        }
+
+        // Makale sonundaki indirme butonu (eski kenar kutusundaki buton stili)
+        .article-download {
+            margin-top: 40px;
+            display: flex;
+
+            .article-download-button {
+                padding: 16px 30px;
+                background: linear-gradient(336deg, #060f88 0%, #07263c 100%);
+                color: white;
+                font-size: 17px;
+                font-family: styles.$font-ui;
+                font-weight: styles.$fw-button;
+                text-decoration: none;
+                border: 2px solid rgba(79, 195, 247, 0.4);
+                border-radius: 12px;
+                display: inline-flex;
+                align-items: center;
+                justify-content: center;
+                gap: 10px;
+                transition: all 0.3s;
+                box-shadow: 0 8px 25px rgba(38, 132, 199, 0.4);
+                position: relative;
+                overflow: hidden;
+
+                &::before {
+                    content: '';
+                    position: absolute;
+                    top: 0;
+                    left: -100%;
+                    width: 100%;
+                    height: 100%;
+                    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.15), transparent);
+                    transition: left 0.5s;
+                }
+
+                &:hover {
+                    background: linear-gradient(135deg, #0a13a0 0%, #2e9edb 100%);
+                    transform: translateY(-2px);
+                    box-shadow: 0 12px 35px rgba(79, 195, 247, 0.4);
+                    border-color: rgba(79, 195, 247, 0.6);
+
+                    &::before {
+                        left: 100%;
+                    }
+                }
+
+                &:active {
+                    transform: translateY(0);
+                }
+
+                &:focus-visible {
+                    outline: 2px solid #4FC3F7;
+                    outline-offset: 3px;
+                }
+
+                // Mobilde tam genişlik
+                @media(max-width: 600px) {
+                    width: 100%;
                 }
             }
         }
@@ -393,153 +474,6 @@
                 p {
                     font-size: 14px;
                     color: rgba(255, 255, 255, 0.7);
-                }
-            }
-        }
-    }
-}
-
-// Sidebar (Right Column)
-.article-sidebar {
-    @media(max-width: 1024px) {
-        max-width: 450px;
-        margin: 0 auto;
-        width: 100%;
-    }
-
-     @media(max-width: 650px) {
-        max-width: 100%;
-        width: 100%;
-        margin: 0 auto;
-    }
-
-    .article-cta-card {
-        position: sticky;
-        top: 100px;
-        background: rgba(255, 255, 255, 0.06);
-        backdrop-filter: blur(20px);
-        border-radius: 20px;
-        overflow: hidden;
-        border: 1px solid rgba(100, 200, 255, 0.3);
-        box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
-
-        @media(max-width: 1024px) {
-            position: relative;
-            top: 0;
-        }
-
-        .cta-header {
-            background: linear-gradient(225deg, #000814 0%, #001a35 15%, #002650 30%, #003366 45%, #002a52 60%, #001d3d 75%, #001225 90%, #000814 100%);
-            padding: 25px;
-            text-align: center;
-            border-bottom: 1px solid rgba(79, 195, 247, 0.3);
-
-            .cta-logo {
-                img {
-                    height: 60px;
-                    object-fit: contain;
-                    filter: brightness(1.1);
-                }
-            }
-        }
-
-        .cta-content {
-            padding: 30px;
-
-            .cta-category-info {
-                display: flex;
-                align-items: center;
-                gap: 12px;
-                padding: 15px;
-                background: rgba(79, 195, 247, 0.1);
-                border-radius: 10px;
-                margin-bottom: 25px;
-                border: 1px solid rgba(79, 195, 247, 0.2);
-                
-                svg {
-                    color: #cdefff;
-                    flex-shrink: 0;
-                }
-
-                .category-label {
-                    font-size: 15px;
-                    font-family: styles.$font-ui;
-                    font-weight: styles.$fw-button;
-                    color: white;
-                    text-transform: uppercase;
-                    letter-spacing: 0.5px;
-                }
-            }
-
-            .download-button {
-                width: 100%;
-                padding: 18px 30px;
-                background: linear-gradient(336deg, #060f88 0%, #07263c 100%);
-                color: white;
-                font-size: 18px;
-                font-family: styles.$font-ui;
-                font-weight: styles.$fw-button;
-                border: 2px solid rgba(79, 195, 247, 0.4);
-                border-radius: 12px;
-                cursor: pointer;
-                display: flex;
-                align-items: center;
-                justify-content: center;
-                gap: 10px;
-                transition: all 0.3s;
-                box-shadow: 0 8px 25px rgba(38, 132, 199, 0.4);
-                position: relative;
-                overflow: hidden;
-
-                &::before {
-                    content: '';
-                    position: absolute;
-                    top: 0;
-                    left: -100%;
-                    width: 100%;
-                    height: 100%;
-                    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.15), transparent);
-                    transition: left 0.5s;
-                }
-
-                &:hover {
-                    background: linear-gradient(135deg, #0a13a0 0%, #2e9edb 100%);
-                    transform: translateY(-2px);
-                    box-shadow: 0 12px 35px rgba(79, 195, 247, 0.4);
-                    border-color: rgba(79, 195, 247, 0.6);
-
-                    &::before {
-                        left: 100%;
-                    }
-                }
-
-                &:active {
-                    transform: translateY(0);
-                }
-            }
-
-            .cta-divider {
-                height: 1px;
-                background: linear-gradient(to right, transparent, rgba(79, 195, 247, 0.3), transparent);
-                margin: 25px 0;
-            }
-
-            .cta-info-list {
-                display: flex;
-                flex-direction: column;
-                gap: 15px;
-
-                .info-item {
-                    display: flex;
-                    align-items: center;
-                    gap: 12px;
-                    font-size: 14px;
-                    color: rgba(255, 255, 255, 0.8);
-
-                    svg {
-                        color: #cdefff;
-                        flex-shrink: 0;
-                    }
                 }
             }
         }
