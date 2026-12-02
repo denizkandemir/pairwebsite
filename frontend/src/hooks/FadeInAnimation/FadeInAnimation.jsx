@@ -18,13 +18,18 @@ const useFadeInOnScroll = (selector = '.fade-in, .fade-in-left, .fade-in-right',
       const observer = new IntersectionObserver(
         (entries, observer) => {
           entries.forEach((entry) => {
-            if (entry.isIntersecting) {
+            // Ekrandan uzun öğelerin %26'sı hiç görünemez (ör. mobilde etkinlik detayı);
+            // bunlar ekranın %26'sını doldurunca gösterilir
+            const visibleEnough =
+              entry.intersectionRatio >= 0.26 ||
+              entry.intersectionRect.height >= window.innerHeight * 0.26;
+            if (entry.isIntersecting && visibleEnough) {
               entry.target.classList.add('show');
               observer.unobserve(entry.target);
             }
           });
         },
-        { threshold: 0.26 }
+        { threshold: [0.05, 0.1, 0.26] }
       );
 
       elements.forEach((element) => observer.observe(element));

@@ -202,6 +202,41 @@ const EventDetails = () => {
 
             <div className="event-description-section">
               <h2>Overview</h2>
+              {event.feature && (
+                <div className="event-feature">
+                  <h3 className="event-feature-title">{event.feature.title}</h3>
+                  <div className="event-feature-grid">
+                    {event.feature.cards.map((card, index) => (
+                      <div key={index} className="event-feature-card">
+                        <div className="event-feature-card-head">
+                          <span className="event-feature-number">
+                            {String(index + 1).padStart(2, "0")}
+                          </span>
+                          {card.title && <h4>{card.title}</h4>}
+                        </div>
+                        {card.text && <p>{card.text}</p>}
+                        {card.items && (
+                          <ul>
+                            {card.items.map((item) => (
+                              <li key={item}>{item}</li>
+                            ))}
+                          </ul>
+                        )}
+                      </div>
+                    ))}
+                    {event.feature.wide && (
+                      <div className="event-feature-card event-feature-card--wide">
+                        <h4>{event.feature.wide.title}</h4>
+                        <ul>
+                          {event.feature.wide.items.map((item) => (
+                            <li key={item}>{item}</li>
+                          ))}
+                        </ul>
+                      </div>
+                    )}
+                  </div>
+                </div>
+              )}
               <div className="event-description">
                 {event.texts &&
                   event.texts.map((text, index) => (
@@ -321,11 +356,14 @@ const EventDetails = () => {
                       <button className="reserve-button disabled" disabled>
                         <span>This event has ended.</span>
                       </button>
-                    ) : (   
+                    ) : !event.registerLink && event.id !== 1 ? (
+                      // Kayıt adresi henüz eklenmemiş gelecek etkinliklerde buton şimdilik gösterilmez
+                      null
+                    ) : (
                     <button className="reserve-button">
                       <a
                         className="link"
-                        href=" https://pair-conference.pl/register.html"
+                        href={event.registerLink || "https://pair-conference.pl/register.html"}
                       >
                         <span>Reserve a Spot</span>
                       </a>
@@ -396,6 +434,35 @@ const EventDetails = () => {
             )}
           </div>
         </div>
+
+        {/* Partnerler: iki özdeş grup yan yana kayar, biri bitince diğeri yerini alır (sonsuz döngü) */}
+        {event.partners?.length > 0 && (
+          <div className="event-partners-section">
+            <h2>Our Partners</h2>
+            <div className="partners-marquee">
+              <div className="partners-track">
+                {[0, 1].map((copy) => (
+                  <ul
+                    key={copy}
+                    className="partners-group"
+                    aria-hidden={copy === 1 ? "true" : undefined}
+                  >
+                    {/* Ekranı doldurmak için logolar grup içinde iki kez tekrarlanır */}
+                    {[...event.partners, ...event.partners].map((partner, index) => (
+                      <li key={`${partner.name}-${index}`}>
+                        <img
+                          src={partner.logo}
+                          alt={copy === 0 && index < event.partners.length ? partner.name : ""}
+                          decoding="async"
+                        />
+                      </li>
+                    ))}
+                  </ul>
+                ))}
+              </div>
+            </div>
+          </div>
+        )}
 
         {/* Related Events Section */}
         {relatedEvents.length > 0 && (

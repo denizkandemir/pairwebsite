@@ -1,0 +1,98 @@
+@use '../../styles/styles.scss' as styles;
+
+// Makale tam metni: sayfanın mevcut renk ve font düzeniyle uyumlu okuma tipografisi
+.article-body {
+    font-family: styles.$font-body;
+    color: rgba(255, 255, 255, 0.82);
+    font-size: 17px;
+    line-height: 1.75;
+    // Uzun URL/DOI'ler dar ekranda yatay kaydırma yaratmasın
+    overflow-wrap: anywhere;
+
+    @media(max-width: 768px) {
+        font-size: 16px;
+    }
+
+    .article-body-p {
+        margin: 0 0 1.1em;
+    }
+
+    // Başlıkların üstünde, altına göre belirgin şekilde fazla boşluk
+    .article-body-h2,
+    .article-body-h3 {
+        font-family: styles.$font-heading;
+        font-weight: styles.$fw-heading;
+        color: white;
+        line-height: 1.3;
+        overflow-wrap: normal;
+    }
+
+    .article-body-h2 {
+        font-size: 26px;
+        margin: 2em 0 0.7em;
+
+        @media(max-width: 768px) {
+            font-size: 22px;
+            margin-top: 1.7em;
+        }
+    }
+
+    .article-body-h3 {
+        font-size: 20px;
+        color: #cdefff;
+        margin: 1.7em 0 0.6em;
+
+        @media(max-width: 768px) {
+            font-size: 18px;
+        }
+    }
+
+    // İlk öğe başlıksa "Full Article" başlığıyla arasında çift boşluk olmasın
+    > :first-child {
+        margin-top: 0;
+    }
+
+    .article-body-list {
+        margin: 0 0 1.1em;
+        padding-left: 1.4em;
+
+        li {
+            margin-bottom: 0.45em;
+        }
+    }
+
+    ul.article-body-list {
+        list-style: disc;
+    }
+
+    ol.article-body-list {
+        list-style: decimal;
+    }
+
+    .article-body-quote {
+        margin: 1.6em 0;
+        padding: 0.4em 0 0.4em 1.2em;
+        border-left: 3px solid rgba(79, 195, 247, 0.6);
+        color: rgba(255, 255, 255, 0.92);
+        font-style: italic;
+    }
+
+    .article-body-references {
+        margin-top: 2.5em;
+        padding-top: 0.5em;
+        border-top: 1px solid rgba(79, 195, 247, 0.2);
+
+        ol {
+            list-style: decimal;
+            padding-left: 1.6em;
+            font-size: 14px;
+            line-height: 1.6;
+            color: rgba(255, 255, 255, 0.65);
+
+            li {
+                margin-bottom: 0.75em;
+                padding-left: 0.2em;
+            }
+        }
+    }
+}
