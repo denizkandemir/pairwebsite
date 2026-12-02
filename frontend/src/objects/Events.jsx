@@ -516,8 +516,8 @@ export const allEvents = [
         type: "Event",
         startTime: "10.00 AM",
         location: "Faculty of Psychology, University of Warsaw",
-        // Kayıt sayfası henüz yok; adres gelince buraya yazılmalı (boşken kayıt butonu gizlenir)
-        registerLink: "",
+        // Luma kayıt sayfası ("Reserve a Spot" butonu buraya gider; boş bırakılırsa buton gizlenir)
+        registerLink: "https://luma.com/iaav5olz?tk=l6XPhI",
         speakers: [
             {
                 id: 1,
