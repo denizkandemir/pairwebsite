@@ -15,6 +15,12 @@ import previousEvent_2_Speaker from "/pairPreviousEvent_2_Speaker.jpg";
 import previousEvent_3_Speaker from "/pairPreviousEvent_3_Speaker.jpg";
 import previousEvent_4_Speaker from "/pairPreviousEvent_4_Speaker.jpg";
 import speakerSvg from "/speaker.png";
+import youthSpeakForumImg from "/youthSpeakForum2026.jpg";
+import unimotLogo from "/partners/unimot.png";
+import aviaLogo from "/partners/avia.png";
+import kawepaleLogo from "/partners/kawepale.png";
+import pracaLogo from "/partners/praca.png";
+import moyaLogo from "/partners/moya.png";
 
 const formatDate = (date) => {
     return new Date(date).toLocaleDateString('en-US', {
@@ -403,6 +409,160 @@ export const allEvents = [
                     "Human–AI Interaction"
                 ]
             }
+        ]
+    },
+    {
+        id: 6,
+        imgs: [
+            { id: 1, url: youthSpeakForumImg },
+        ],
+        title: "Youth Speak Forum 2026: The Future Is Artificial, the Questions Are Human",
+        startDate: "2026-12-05T10:00:00+01:00",
+        organizer: "AIESEC in collaboration with PAIR Research Lab",
+        cardText: "A one-day forum by AIESEC and PAIR bringing together psychology and artificial intelligence, with keynotes, a panel discussion and six interactive workshops on how AI is shaping our present and future.",
+        cardTextShort: "AIESEC and PAIR's one-day forum on psychology, artificial intelligence and the future of work.",
+
+        // Detay sayfasında Overview'un başında cam kartlar olarak gösterilir (01–04 + geniş kart)
+        feature: {
+            title: "What happens when human curiosity meets artificial intelligence?",
+            cards: [
+                { text: "Youth Speak Forum 2026 brings together psychology and artificial intelligence to explore how technology is shaping our present and what it means for our future." },
+                { text: "AI is changing the way we think, communicate, create and work. But understanding its possibilities also means recognising its limitations, and the role that human intelligence, creativity and psychological insight continue to play." },
+                { text: "Organised by AIESEC in collaboration with the Psychology and AI Research Lab (PAIR), this edition invites students, young professionals and curious minds to look beyond the headlines, question assumptions and discover new possibilities." },
+                {
+                    title: "Why attend?",
+                    items: [
+                        "AI, decoded.",
+                        "Future-ready skills.",
+                        "Think beyond the algorithm.",
+                        "Learn from the experts.",
+                        "Learn by doing.",
+                    ],
+                },
+            ],
+            wide: {
+                title: "What to expect",
+                items: [
+                    "Keynote sessions with invited experts and professionals.",
+                    "Live panel discussions bringing together business, academia and international organisations.",
+                    "Six interactive workshops.",
+                    "Opportunities to exchange ideas, build connections and explore future career possibilities.",
+                ],
+            },
+        },
+        texts: [
+            {
+                id: 1,
+                text: `The agenda:`
+            },
+            {
+                id: 2,
+                text: ` - 10:00–10:10 · Opening Ceremony: welcome and introduction by AIESEC and PAIR.`
+            },
+            {
+                id: 3,
+                text: ` - 10:15–10:40 · Keynote | Mainfreight: a perspective from our main partner.`
+            },
+            {
+                id: 4,
+                text: ` - 10:40–10:55 · Coffee Break`
+            },
+            {
+                id: 5,
+                text: ` - 11:00–11:25 · Keynote | Professor W. Duch: Limits of AI and Future Professional Opportunities.`
+            },
+            {
+                id: 6,
+                text: ` - 11:25–11:50 · Keynote | United Nations: exploring AI from an international perspective.`
+            },
+            {
+                id: 7,
+                text: ` - 11:55–13:05 · Lunch & Networking: connect with other participants and enjoy additional event attractions.`
+            },
+            {
+                id: 8,
+                text: ` - 13:10–13:35 · Keynote | UNICEF | Dr Natalia Szulc: Artificial Intelligence, Real-World Risks: Protecting Children and Youth.`
+            },
+            {
+                id: 9,
+                text: ` - 13:45–15:15 · Panel Discussion: Youth and AI – Preparing for the Future.`
+            },
+            {
+                id: 10,
+                text: ` - 15:30–17:00 · Interactive Workshops: practical sessions exploring career opportunities, AI and professional development.`
+            },
+            {
+                id: 11,
+                text: ` - 17:00–17:10 · Coffee Break`
+            },
+            {
+                id: 12,
+                text: ` - 17:15–17:30 · Keynote | Maciej Krystian Szymański`
+            },
+            {
+                id: 13,
+                text: ` - 17:30–17:50 · Official Closing: closing remarks from the Organising Committee.`
+            },
+            {
+                id: 14,
+                text: `Who should attend? University students, recent graduates and young professionals aged 18–30 who are interested in psychology, artificial intelligence, technology and the future of work. No AI expertise required, just curiosity.`
+            },
+            {
+                id: 15,
+                text: `Awareness over fear, curiosity over uncertainty. Don't just keep up with the future, help shape it. Join us on 5 December 2026 at the Faculty of Psychology, University of Warsaw.`
+            }
+        ],
+        date: formatDate("2026-12-05T10:00:00"),
+        type: "Event",
+        startTime: "10.00 AM",
+        location: "Faculty of Psychology, University of Warsaw",
+        // Luma kayıt sayfası ("Reserve a Spot" butonu buraya gider; boş bırakılırsa buton gizlenir)
+        registerLink: "https://luma.com/iaav5olz?tk=l6XPhI",
+        speakers: [
+            {
+                id: 1,
+                name: "Professor W. Duch",
+                img: speakerSvg,
+                title: "Keynote Speaker",
+                university: "",
+                bio: "Professor W. Duch delivers the keynote \"Limits of AI and Future Professional Opportunities\".",
+                interests: [
+                    "Limits of AI",
+                    "Future of Work"
+                ]
+            },
+            {
+                id: 2,
+                name: "Dr Natalia Szulc",
+                img: speakerSvg,
+                title: "Keynote Speaker",
+                university: "UNICEF",
+                bio: "Dr Natalia Szulc of UNICEF delivers the keynote \"Artificial Intelligence, Real-World Risks: Protecting Children and Youth\".",
+                interests: [
+                    "Child Protection",
+                    "AI Risks"
+                ]
+            },
+            {
+                id: 3,
+                name: "Maciej Krystian Szymański",
+                img: speakerSvg,
+                title: "Keynote Speaker",
+                university: "",
+                bio: "Maciej Krystian Szymański delivers the closing keynote of the forum.",
+                interests: [
+                    "AI",
+                    "Future Skills"
+                ]
+            }
+        ],
+        // Detay sayfasının en altında sağdan sola kayan şeritte gösterilir
+        partners: [
+            { name: "UNIMOT", logo: unimotLogo },
+            { name: "AVIA", logo: aviaLogo },
+            { name: "KawePale", logo: kawepaleLogo },
+            { name: "Praca.pl", logo: pracaLogo },
+            { name: "Moya Matcha", logo: moyaLogo },
         ]
     },
 
