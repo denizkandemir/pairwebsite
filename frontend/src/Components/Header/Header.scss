@@ -230,7 +230,8 @@
             }
             .header-title {
                 color: #f5fbff;
-                font-size: clamp(2.45rem, 4.35vw, 4.2rem);
+                // Başlıklar en fazla 2 satır olsun diye boyut sütun genişliğine göre sınırlanır
+                font-size: clamp(2.45rem, 4.4vw, 3.6rem);
                 line-height: 1.08;
                 font-family: styles.$font-heading;
                 font-weight: styles.$fw-display;
@@ -513,6 +514,8 @@
             .header-texts-container {
                 .header-title {
                     max-width: 100%;
+                    // Dar ekranda da 2 satırı geçmesin (yan boşluklar 2 × 24px)
+                    font-size: min(2.45rem, calc((100vw - 48px) * 0.092));
                 }
                 .header-text {
                     line-height: 1.62;

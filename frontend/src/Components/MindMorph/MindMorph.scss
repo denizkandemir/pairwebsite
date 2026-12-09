@@ -31,6 +31,184 @@
         height: 420px;
     }
 }
+// Psyche büstünün döndürme alanı: büst beklerken animasyon alanında yatay sürükleme büstü döndürür.
+// Altta açılı bir kadran (sola: noktalar, sağa: mermer) ve düğmesi --turn ile (0 mermer, 1 nokta) ilerler
+.psyche-control {
+    position: absolute;
+    inset: 0;
+    z-index: 3;
+    pointer-events: none;
+    touch-action: pan-y;
+    cursor: grab;
+    outline: none;
+    // Sürüklerken kadran yazıları seçilmesin
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-touch-callout: none;
+
+    &.is-active {
+        pointer-events: auto;
+    }
+
+    &.is-dragging {
+        cursor: grabbing;
+    }
+
+    &__dial {
+        position: absolute;
+        left: 50%;
+        bottom: 34px;
+        width: 240px;
+        height: 64px;
+        translate: -50% 0;
+        opacity: 0;
+        transform: translateY(8px);
+        transition: opacity 0.6s ease, transform 0.6s ease;
+
+        svg {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            overflow: visible;
+            fill: none;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+        }
+    }
+
+    &.is-active &__dial {
+        opacity: 1;
+        transform: none;
+    }
+
+    &__arc {
+        stroke: rgba(190, 220, 255, 0.35);
+        stroke-width: 1.5;
+        stroke-dasharray: 2 5;
+    }
+
+    &__arrow {
+        stroke: rgba(92, 240, 224, 0.85);
+        stroke-width: 2;
+        animation: psycheArrowLeft 1.8s ease-in-out infinite;
+
+        &--right {
+            animation-name: psycheArrowRight;
+        }
+    }
+
+    // Kullanıcı bir kez döndürünce oklar durulur
+    &.is-used &__arrow {
+        animation: none;
+        opacity: 0.55;
+    }
+
+    // Düğme yay üzerinde ilerler: sağ uç mermer (--turn 0), sol uç noktalar (--turn 1)
+    &__knob {
+        position: absolute;
+        left: 0;
+        top: 0;
+        width: 14px;
+        height: 14px;
+        border-radius: 50%;
+        background: radial-gradient(circle, #f4fbff 0 30%, #5cf0e0 70%);
+        box-shadow: 0 0 0 4px rgba(92, 240, 224, 0.18), 0 0 16px rgba(92, 240, 224, 0.7);
+        offset-path: path("M24 18 Q120 62 216 18");
+        offset-distance: calc((1 - var(--turn, 0)) * 100%);
+        offset-anchor: 50% 50%;
+        offset-rotate: 0deg;
+    }
+
+    &.is-dragging &__knob {
+        box-shadow: 0 0 0 6px rgba(92, 240, 224, 0.25), 0 0 22px rgba(92, 240, 224, 0.9);
+    }
+
+    &__end {
+        position: absolute;
+        top: 30px;
+        font-family: "JetBrains Mono", Consolas, monospace;
+        font-size: 10px;
+        letter-spacing: 0.16em;
+        text-transform: uppercase;
+        color: rgba(190, 220, 255, 0.7);
+
+        &--left {
+            left: -6px;
+        }
+
+        &--right {
+            right: -6px;
+        }
+    }
+
+    &__label {
+        position: absolute;
+        left: 50%;
+        bottom: 12px;
+        translate: -50% 0;
+        font-size: 11px;
+        letter-spacing: 0.18em;
+        text-transform: uppercase;
+        white-space: nowrap;
+        color: rgba(190, 220, 255, 0.75);
+        opacity: 0;
+        transition: opacity 0.6s ease;
+    }
+
+    &.is-active &__label {
+        opacity: 1;
+    }
+
+    &:focus-visible &__dial {
+        outline: 1px solid rgba(92, 240, 224, 0.7);
+        outline-offset: 6px;
+        border-radius: 12px;
+    }
+
+    @media (max-width: 768px) {
+        &__dial {
+            bottom: 28px;
+        }
+
+        &__label {
+            bottom: 8px;
+        }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        &__arrow {
+            animation: none;
+        }
+    }
+}
+
+@keyframes psycheArrowLeft {
+    0%,
+    100% {
+        translate: 0 0;
+        opacity: 0.5;
+    }
+
+    50% {
+        translate: -4px 0;
+        opacity: 1;
+    }
+}
+
+@keyframes psycheArrowRight {
+    0%,
+    100% {
+        translate: 0 0;
+        opacity: 0.5;
+    }
+
+    50% {
+        translate: 4px 0;
+        opacity: 1;
+    }
+}
+
 // AI kavram küresi: seçili kümenin üç kavram etiketi (konumu JS'ten --x / --y ile gelir)
 .mind-labels {
     position: absolute;

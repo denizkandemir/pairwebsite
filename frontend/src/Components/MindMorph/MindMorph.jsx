@@ -7,7 +7,7 @@ import { LEVEL_LEAF, LEVEL_TIP, TREE_ROOT, buildTree } from "./mindTree";
 import { buildSphere } from "./mindSphere";
 import { ARM_INNER, ARM_OUTER, ARM_PITCH, ARM_START, FIELD_COUNT, buildGalaxy, buildGalaxyField } from "./mindGalaxy";
 
-// Döngü: beyin → PAIR yazısı → dünya → kavram formu → beyin.
+// Döngü: Psyche büstü → beyin → PAIR yazısı → dünya → Psyche büstü (kavram formu şimdilik döngüde yok).
 // Kavram formunun seçenekleri: "galaxy" (kavram galaksisi), "sphere" (kavram küresi), "tree" (karar ağacı).
 // Diğer formların kodu duruyor; geçmek için bu değeri değiştirmek yeterli.
 const MIDDLE_FORM = "galaxy";
@@ -31,8 +31,52 @@ const TRANSITION = 2.4;
 const STAGE_START = HOLDS.map((_, i) => HOLDS.slice(0, i).reduce((a, h) => a + h + TRANSITION, 0));
 const CYCLE = HOLDS.reduce((a, h) => a + h + TRANSITION, 0);
 const CONCEPT_STAGE = 3;
+// Döngünün son aşaması: 2 dünya. Kavram formu (galaksi) şimdilik kapalı; açmak için 3 yapılmalı
+const LOOP_LAST = 2;
+const LOOP_END = STAGE_START[LOOP_LAST] + HOLDS[LOOP_LAST];
 const INTRO_DELAY = 0.3;
 const INTRO_DURATION = 2.2;
+
+// Psyche büstü (döngünün ilk aşaması): sahnenin ortasında fotoğraf olarak durur. Kullanıcı sola döndürdükçe
+// büst sağdan sola doğru noktalara dönüşür, sağa döndürdükçe yeniden fotoğraf olur. Dokunulmazsa kendiliğinden
+// döner; tamamen noktaya dönüşünce noktalar beyne akar. Dünyadan sonra noktalar yeniden büstü oluşturur.
+const PSYCHE_TRANSITION = 3.2; // büst noktalarının beyne akış süresi
+const PSYCHE_RETURN = 2.6; // dünyadan büste dönüş süresi
+const PSYCHE_SIZE = 0.8; // büstün yüksekliği (temel sahne yüksekliğine oran)
+const PSYCHE_LIFT = 0.06; // büstün merkezden yukarı kayması (altta döndürme kadranına yer kalsın)
+const PSYCHE_TURN = 0.5; // tamamen noktaya dönüşünce büstün dönüş açısı (radyan; yüzü izleyiciye döner)
+const PSYCHE_DEPTH = 0.2; // büstün kabartma derinliği (yüksekliğe oran)
+const PSYCHE_REVEAL_SPEED = 0.55; // noktalardan fotoğrafa kendiliğinden dönüş hızı (birim / saniye)
+const PSYCHE_AUTO_SPEED = 0.35; // dokunulmazsa fotoğraftan noktalara kendiliğinden dönüş hızı
+const PSYCHE_WAIT = 5; // fotoğraf olarak bekleme süresi (son etkileşimden sonra)
+const PSYCHE_IDLE = 1.5; // etkileşim bittikten sonra kullanıcının hâlâ oynadığı sayılan süre
+const PSYCHE_LEAVE_DELAY = 1.2; // tamamen noktaya dönüşüp bırakıldıktan sonra beyne akmadan önceki bekleme
+// Heykel noktalarıyla etkileşim: imleç noktaları iter, sürüklerken akıntı gibi peşinden çeker,
+// tıklama / dokunma dalga yayar; noktalar yay gibi yerlerine döner (değerler heykel yüksekliğine oran)
+const PSYCHE_RADIUS = 0.13; // imlecin etki yarıçapı
+const PSYCHE_PUSH = 0.0045; // itme kuvveti
+const PSYCHE_SWIRL = 0.0012; // imleç etrafında hafif girdap
+const PSYCHE_DRAG = 0.22; // imleç hareketinin noktalara aktarılan payı
+const PSYCHE_BURST = 0.26; // tıklama dalgasının yarıçapı
+const PSYCHE_DAMP = 0.86; // hız sönümü (kare başına)
+
+// Foto ↔ nokta geçiş cephesi: fotoğrafta ve noktalarda aynı dalgalı kenar kullanılır
+const PSYCHE_SWEEP_GLSL = /* glsl */ `
+    float psycheHash(vec2 p) {
+        return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453);
+    }
+    float psycheNoise(vec2 p) {
+        vec2 i = floor(p);
+        vec2 f = fract(p);
+        f = f * f * (3.0 - 2.0 * f);
+        return mix(mix(psycheHash(i), psycheHash(i + vec2(1.0, 0.0)), f.x),
+            mix(psycheHash(i + vec2(0.0, 1.0)), psycheHash(i + vec2(1.0, 1.0)), f.x), f.y);
+    }
+    // uv: fotoğraf koordinatı (0-1). Sonuç cepheye uzaklıktır: artı taraf nokta, eksi taraf fotoğraf
+    float psycheFront(vec2 uv, float sweep) {
+        return uv.x + (psycheNoise(uv * vec2(9.0, 12.0)) - 0.5) * 0.1 - sweep;
+    }
+`;
 
 // Her aşama kendi açısından görünür: beyin yandan, PAIR yazısı hafif çapraz, dünya önden, ağaç üç çeyrek
 const STAGE_RY = [-1.15, 0.32, 0, IS_SPHERE ? 0 : 0.32];
@@ -198,6 +242,15 @@ const vertexShader = /* glsl */ `
     uniform float uSelected;
     uniform float uSelAmt;
 
+    // Psyche büstü: 0 büst, 1 noktalar döngüdeki şekillerde
+    uniform float uPsyche;
+    uniform vec3 uPsycheCenter;
+    uniform float uPsycheHeight;
+    uniform float uPsycheAspect; // fotoğrafın en / boy oranı
+    uniform float uPsycheTurn; // büstün y ekseni etrafındaki dönüşü
+    uniform float uPsycheSweep; // foto ↔ nokta cephesinin yeri (fotoğrafın x'i, 0-1)
+    uniform vec2 uPsycheRot; // grubun x / y dönüşü (noktaları ekrana kilitlemek için geri alınır)
+
     attribute vec3 aGlobe;
     attribute vec3 aGlobeNormal;
     attribute vec3 aTree;
@@ -215,6 +268,8 @@ const vertexShader = /* glsl */ `
     #define aGlyph aMisc.z
     #define aDrip aMisc.w
     attribute float aRandom;
+    attribute vec4 aPsyche; // fotoğraf düzleminde x, y (yükseklik 1), kabartma derinliği, parlaklık
+    attribute vec2 aPsycheOffset; // imleç etkileşiminden gelen kayma (sahne birimi, CPU'da hesaplanır)
 
     varying float vAlpha;
     varying float vScan;
@@ -260,6 +315,17 @@ const vertexShader = /* glsl */ `
     vec3 conceptPos(float grow, float swirl) {
         vec3 local = aSphere * grow;
         return uConceptOffset + uConceptScale * (uConceptTilt * rotY(local, uSphereAngle + swirl));
+    }
+
+${PSYCHE_SWEEP_GLSL}
+
+    // Psyche: noktanın büst üzerindeki yeri (kabartmalı, büstle birlikte döner). Grubun dönüşü geri alınır,
+    // böylece noktalar imleçle dönen sahnede de ekranda fotoğrafa kilitli kalır. Cephedeki noktalar öne fırlar
+    vec3 psychePos(float pop) {
+        vec3 local = vec3(aPsyche.xy, aPsyche.z + pop * 0.05) * uPsycheHeight;
+        vec3 world = uPsycheCenter + rotY(local, uPsycheTurn);
+        world.xy += aPsycheOffset;
+        return rotY(rotX(world, -uPsycheRot.x), -uPsycheRot.y);
     }
 
     // PAIR yazısı: damlayan parçalar harfin alt kenarından aşağı düşer ve yeniden başlar
@@ -356,7 +422,17 @@ const vertexShader = /* glsl */ `
         p.x += sin(uTime * 0.8 + aRandom * 40.0) * 0.004;
         p.y += cos(uTime * 0.7 + aRandom * 30.0) * 0.004;
 
-        // Açılış: dağınık noktalar toplanarak beyni oluşturur
+        // Psyche büstü: noktalar büstü oluşturur (cephenin nokta tarafında görünür), sonra savrularak beyne akar
+        float tP = easeInOut(clamp((uPsyche - aRandom * 0.35) / 0.65, 0.0, 1.0));
+        float psycheEdge = psycheFront(vec2(aPsyche.x / uPsycheAspect + 0.5, aPsyche.y + 0.5), uPsycheSweep);
+        float psycheReveal = smoothstep(-0.01, 0.05, psycheEdge);
+        float psycheGlow = exp(-pow(psycheEdge / 0.03, 2.0));
+        if (tP < 1.0) {
+            vec3 flight = normalize(vec3(sin(aRandom * 51.0), cos(aRandom * 33.0), sin(aRandom * 17.0)) + 0.001) * 0.35 * aRandom;
+            p = mix(psychePos(psycheGlow), p, tP) + flight * sin(tP * 3.14159);
+        }
+
+        // Açılış: dağınık noktalar toplanarak beyni (Psyche açılışında heykeli) oluşturur
         vec3 scatter = normalize(vec3(sin(aRandom * 91.0), cos(aRandom * 47.0), sin(aRandom * 13.0) + 0.001)) * (2.5 + aRandom * 2.0);
         float intro = easeInOut(clamp((uIntro - aRandom * 0.3) / 0.7, 0.0, 1.0));
         p = mix(scatter, p, intro);
@@ -544,6 +620,22 @@ const vertexShader = /* glsl */ `
             vGlyph = mod(floor(aRandom * 997.0 + uTime * 0.8), 16.0);
             vGlyphMix = wBrain;
         }
+
+        // Psyche noktaları: parlaklık fotoğraftaki yoğunluktan gelir; yalnız cephenin nokta tarafında görünür.
+        // Renkler sitenin paletinden (yüksekliğe göre buz mavisi / lavanta, ara ara camgöbeği kıvılcım)
+        if (tP < 1.0) {
+            float psycheAlpha = (0.35 + 1.9 * aPsyche.w) * (0.85 + 0.15 * sin(uTime * 2.1 + aRandom * 50.0))
+                * psycheReveal * (1.0 + psycheGlow * 1.5);
+            float spark = step(0.86, fract(aRandom * 13.7)) * 0.7;
+            // İmleçle itilen ve cephedeki noktalar camgöbeği parlar
+            float hot = max(clamp(length(aPsycheOffset) / (0.08 * uPsycheHeight), 0.0, 1.0), psycheGlow);
+            vAlpha = mix(psycheAlpha * (1.0 + hot) * depth * intro, vAlpha, tP);
+            vRim *= tP;
+            vPulseColor = mix(vec3(0.5, 0.86, 1.0), vPulseColor, tP);
+            vPulse = mix(max(spark, hot), vPulse, tP);
+            vGlyphMix *= tP;
+            gl_PointSize = mix(uSize * (0.6 + aRandom * 0.8) * 0.9 * uPixelRatio / -mv.z, gl_PointSize, tP);
+        }
     }
 `;
 
@@ -629,6 +721,84 @@ const canopyGlowVertex = /* glsl */ `
     void main() {
         vUv = uv;
         gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+    }
+`;
+
+// Psyche ince tozu: büstü ana noktalarla birlikte daha sık ve ince çizen ek katman (yalnız büst aşamasında).
+// Ana noktalar beyne akarken toz dışarı savrulup söner; dönüş, cephe ve imleç etkileşimi ana noktalarla aynıdır
+const psycheDustVertex = /* glsl */ `
+    uniform float uTime;
+    uniform float uPsyche;
+    uniform vec3 uPsycheCenter;
+    uniform float uPsycheHeight;
+    uniform float uSize;
+    uniform float uPixelRatio;
+    uniform float uOpacity;
+    uniform float uPsycheAspect;
+    uniform float uPsycheTurn;
+    uniform float uPsycheSweep;
+    attribute vec4 aPsyche;
+    attribute float aRandom;
+    attribute vec2 aPsycheOffset;
+    varying float vAlpha;
+    varying float vHeight;
+    varying float vHot;
+    ${PSYCHE_SWEEP_GLSL}
+    vec3 rotY(vec3 v, float a) {
+        float c = cos(a), s = sin(a);
+        return vec3(c * v.x + s * v.z, v.y, -s * v.x + c * v.z);
+    }
+    void main() {
+        float edge = psycheFront(vec2(aPsyche.x / uPsycheAspect + 0.5, aPsyche.y + 0.5), uPsycheSweep);
+        float reveal = smoothstep(-0.01, 0.05, edge);
+        float glow = exp(-pow(edge / 0.03, 2.0));
+        vec3 p = uPsycheCenter + rotY(vec3(aPsyche.xy, aPsyche.z + glow * 0.05) * uPsycheHeight, uPsycheTurn);
+        p.xy += aPsycheOffset;
+        p.x += sin(uTime * 0.8 + aRandom * 40.0) * 0.003;
+        p.y += cos(uTime * 0.7 + aRandom * 30.0) * 0.003;
+        float leave = smoothstep(0.0, 0.45, uPsyche - aRandom * 0.2);
+        vec3 dir = normalize(vec3(sin(aRandom * 51.0), cos(aRandom * 33.0), sin(aRandom * 17.0)) + 0.001);
+        p += dir * leave * (0.3 + 0.5 * aRandom);
+        vec4 mv = modelViewMatrix * vec4(p, 1.0);
+        gl_Position = projectionMatrix * mv;
+        vHot = max(clamp(length(aPsycheOffset) / (0.08 * uPsycheHeight), 0.0, 1.0), glow);
+        vHeight = p.y;
+        vAlpha = uOpacity * (1.0 - leave) * (0.2 + 1.5 * aPsyche.w) * (1.0 + vHot) * reveal
+            * (0.8 + 0.2 * sin(uTime * 2.3 + aRandom * 60.0));
+        gl_PointSize = uSize * (0.35 + aRandom * 0.45) * uPixelRatio / -mv.z;
+    }
+`;
+
+const psycheDustFragment = /* glsl */ `
+    uniform vec3 uColorA;
+    uniform vec3 uColorB;
+    uniform vec3 uColorHot;
+    varying float vAlpha;
+    varying float vHeight;
+    varying float vHot;
+    void main() {
+        float d = length(gl_PointCoord - 0.5);
+        float glow = pow(smoothstep(0.5, 0.0, d), 1.4);
+        vec3 color = mix(uColorB, uColorA, smoothstep(-1.0, 0.6, vHeight));
+        color = mix(color, uColorHot, vHot * 0.85);
+        gl_FragColor = vec4(color, glow * vAlpha);
+    }
+`;
+
+// Psyche büstünün fotoğrafı: cephenin foto tarafında görünür, cephe boyunca camgöbeği bir ışık şeridi akar
+const psycheBustFragment = /* glsl */ `
+    uniform sampler2D uMap;
+    uniform float uSweep;
+    uniform float uOpacity;
+    varying vec2 vUv;
+    ${PSYCHE_SWEEP_GLSL}
+    void main() {
+        vec4 c = texture2D(uMap, vUv);
+        float edge = psycheFront(vUv, uSweep);
+        float photo = 1.0 - smoothstep(-0.02, 0.01, edge);
+        float glow = exp(-pow(edge / 0.025, 2.0)) * step(0.02, c.a);
+        vec3 color = mix(c.rgb, vec3(0.62, 0.88, 1.0), glow * 0.7) + vec3(0.3, 0.6, 1.0) * glow * 0.5;
+        gl_FragColor = vec4(color, c.a * max(photo, glow * 0.85) * uOpacity);
     }
 `;
 
@@ -752,6 +922,103 @@ const getMorph = (elapsed) => {
     return { stage, f, cycleTime };
 };
 
+// Büstün kabartması: fotoğrafın saydamlık kanalı küçük bir ızgarada bulanıklaştırılır; kenarlarda 0, içeride 1'e
+// yaklaşan yumuşak bir kubbe çıkar. Noktalar ve fotoğraf düzlemi aynı kabartmayı kullanır (birlikte dönerler)
+const buildDepthGrid = (image) => {
+    const gw = 64;
+    const gh = Math.round((gw * image.height) / image.width);
+    const canvas = document.createElement("canvas");
+    canvas.width = gw;
+    canvas.height = gh;
+    const ctx = canvas.getContext("2d");
+    ctx.drawImage(image, 0, 0, gw, gh);
+    const pixels = ctx.getImageData(0, 0, gw, gh).data;
+    let grid = new Float32Array(gw * gh);
+    for (let k = 0; k < gw * gh; k++) grid[k] = pixels[k * 4 + 3] / 255;
+    const r = 4;
+    for (let pass = 0; pass < 3; pass++) {
+        const next = new Float32Array(gw * gh);
+        for (let y = 0; y < gh; y++) {
+            for (let x = 0; x < gw; x++) {
+                let sum = 0;
+                let n = 0;
+                for (let j = -r; j <= r; j++) {
+                    for (let i = -r; i <= r; i++) {
+                        const xx = x + i;
+                        const yy = y + j;
+                        sum += xx < 0 || yy < 0 || xx >= gw || yy >= gh ? 0 : grid[yy * gw + xx];
+                        n++;
+                    }
+                }
+                next[y * gw + x] = sum / n;
+            }
+        }
+        grid = next;
+    }
+    let max = 0;
+    for (let k = 0; k < gw * gh; k++) max = Math.max(max, grid[k]);
+    for (let k = 0; k < gw * gh; k++) grid[k] = Math.pow(grid[k] / max, 0.7);
+    return { gw, gh, grid };
+};
+
+// u, v: fotoğraf koordinatı (0-1, v aşağı doğru)
+const depthAt = ({ gw, gh, grid }, u, v) => {
+    const x = THREE.MathUtils.clamp(u * (gw - 1), 0, gw - 1);
+    const y = THREE.MathUtils.clamp(v * (gh - 1), 0, gh - 1);
+    const x0 = Math.floor(x);
+    const y0 = Math.floor(y);
+    const x1 = Math.min(gw - 1, x0 + 1);
+    const y1 = Math.min(gh - 1, y0 + 1);
+    const fx = x - x0;
+    const fy = y - y0;
+    const top = grid[y0 * gw + x0] * (1 - fx) + grid[y0 * gw + x1] * fx;
+    const bottom = grid[y1 * gw + x0] * (1 - fx) + grid[y1 * gw + x1] * fx;
+    return (top * (1 - fy) + bottom * fy) * PSYCHE_DEPTH;
+};
+
+// Psyche noktaları: büstün tamamını çizen, önceden örneklenmiş noktalar (aydınlık yüzler ve hatlar daha yoğun).
+// Her nokta, ekranda kendisine yakın düşen beyin noktasıyla eşleşir (beyin yandan görüldüğü açıyla), böylece akış kısa yollardan olur
+const buildPsyche = (psyche, brainPositions, count) => {
+    const { width, height, dots, depth } = psyche;
+    const n = dots.length / 3;
+    const aspect = width / height;
+    // Fotoğraf koordinatından (x, y, kabartma, parlaklık) değerleri
+    const pointAt = (k) => {
+        const u = dots[k * 3] / 8 / width;
+        const v = dots[k * 3 + 1] / 8 / height;
+        return [(u - 0.5) * aspect, 0.5 - v, depthAt(depth, u, v), dots[k * 3 + 2] / 255];
+    };
+    const points = new Float32Array(count * 4);
+    const layout = new Float32Array(count * 3);
+    for (let i = 0; i < count; i++) {
+        const pt = pointAt(i % n);
+        points.set(pt, i * 4);
+        layout.set([pt[0] * 2, pt[1] * 2, 0], i * 3);
+    }
+    // Ana noktalardan artanlar ince toz katmanını oluşturur
+    const dustCount = Math.max(0, n - count);
+    const dust = new Float32Array(dustCount * 4);
+    const dustRandom = new Float32Array(dustCount);
+    for (let i = 0; i < dustCount; i++) {
+        dust.set(pointAt(count + i), i * 4);
+        dustRandom[i] = Math.random();
+    }
+
+    const brainView = new Float32Array(count * 3);
+    const v = new THREE.Vector3();
+    for (let i = 0; i < count; i++) {
+        rotYInto(v, [brainPositions[i * 3], brainPositions[i * 3 + 1], brainPositions[i * 3 + 2]], STAGE_RY[0]);
+        brainView.set([v.x, v.y, v.z], i * 3);
+    }
+    const brainOrder = mortonOrder(brainView, count);
+    const psycheOrder = mortonOrder(layout, count);
+    const matched = new Float32Array(count * 4);
+    for (let k = 0; k < count; k++) {
+        matched.set(points.subarray(psycheOrder[k] * 4, psycheOrder[k] * 4 + 4), brainOrder[k] * 4);
+    }
+    return { points: matched, aspect, dust, dustRandom };
+};
+
 // Kod karakterleri için 4x4'lük doku atlası
 const createGlyphAtlas = () => {
     const cell = 64;
@@ -780,8 +1047,20 @@ const useMindData = () => {
         Promise.all([
             fetch("/mind/brain.bin").then((res) => res.arrayBuffer()),
             fetch("/mind/globe.bin").then((res) => res.arrayBuffer()),
-        ]).then(([brainBuffer, globeBuffer]) => {
+            fetch("/mind/psyche-dots.bin").then((res) => res.arrayBuffer()),
+            new THREE.TextureLoader().loadAsync("/mind/psyche-bust.webp"),
+        ]).then(([brainBuffer, globeBuffer, psycheBuffer, psycheTexture]) => {
             if (cancelled) return;
+
+            // psyche-dots.bin: [genişlik, yükseklik, nokta sayısı] + her nokta için x*8, y*8, parlaklık (Uint16)
+            const psycheHead = new Uint16Array(psycheBuffer, 0, 3);
+            const psyche = {
+                width: psycheHead[0],
+                height: psycheHead[1],
+                dots: new Uint16Array(psycheBuffer, 6, psycheHead[2] * 3),
+                texture: psycheTexture,
+                depth: buildDepthGrid(psycheTexture.image),
+            };
 
             // brain.bin: [nokta sayısı, çizgi sayısı] + konumlar + normaller + çizgiler
             const [count, brainLineCount] = new Uint32Array(brainBuffer, 0, 2);
@@ -816,6 +1095,7 @@ const useMindData = () => {
                     lines: brainLines,
                 },
                 globe,
+                psyche,
             });
         });
 
@@ -829,7 +1109,7 @@ const useMindData = () => {
 
 // İmleç konumu: parallax için -1..1, hover için ekran pikseli
 const usePointer = () => {
-    const pointer = useRef({ x: 0, y: 0, clientX: -9999, clientY: -9999, tapX: -9999, tapY: -9999, tapTime: -1e9 });
+    const pointer = useRef({ x: 0, y: 0, clientX: -9999, clientY: -9999, tapX: -9999, tapY: -9999, tapTime: -1e9, burstX: 0, burstY: 0, burstId: 0 });
 
     useEffect(() => {
         const handleMove = (e) => {
@@ -841,17 +1121,30 @@ const usePointer = () => {
 
         // Dokunuş kümeyi seçer; kaydırmayı engellemez (preventDefault yok)
         const handleDown = (e) => {
+            // Psyche noktalarında dalga (fare ve dokunma)
+            pointer.current.burstX = e.clientX;
+            pointer.current.burstY = e.clientY;
+            pointer.current.burstId++;
             if (e.pointerType === "mouse") return;
             pointer.current.tapX = e.clientX;
             pointer.current.tapY = e.clientY;
             pointer.current.tapTime = performance.now();
         };
 
+        // İmleç pencereden çıkınca noktaları itmeyi bırakır
+        const handleOut = (e) => {
+            if (e.relatedTarget) return;
+            pointer.current.clientX = -9999;
+            pointer.current.clientY = -9999;
+        };
+
         window.addEventListener("pointermove", handleMove, { passive: true });
         window.addEventListener("pointerdown", handleDown, { passive: true });
+        document.addEventListener("pointerout", handleOut);
         return () => {
             window.removeEventListener("pointermove", handleMove);
             window.removeEventListener("pointerdown", handleDown);
+            document.removeEventListener("pointerout", handleOut);
         };
     }, []);
 
@@ -878,7 +1171,7 @@ const writePath = (target, path) => {
     for (let i = 0; i < 6; i++) target[i] = path && i < path.length ? path[i] : -1;
 };
 
-const MindPoints = ({ data, pointer, playIntro, reduceMotion, onStageChange, viewRef, labelRefs }) => {
+const MindPoints = ({ data, pointer, playIntro, reduceMotion, onStageChange, viewRef, labelRefs, control }) => {
     const group = useRef();
     const atmosphere = useRef();
     const halo = useRef();
@@ -892,6 +1185,12 @@ const MindPoints = ({ data, pointer, playIntro, reduceMotion, onStageChange, vie
     const loopClock = useRef(0);
     const paused = useRef(false);
     const conceptLines = useRef();
+    const psycheDust = useRef();
+    const psycheBust = useRef();
+    // Büst aşaması: hold (büst), toBrain (beyne akış), loop (döngü), toPsyche (büste dönüş).
+    // m: 0 fotoğraf, 1 tamamen nokta
+    const psycheState = useRef({ phase: "hold", t: 0, m: playIntro ? 1 : 0, revealed: false, waitFrom: 0, fullFor: 0 });
+    const controlShown = useRef({ active: null, m: -1 });
     const projected = useMemo(() => new THREE.Vector3(), []);
     const projected2 = useMemo(() => new THREE.Vector3(), []);
     const tmp = useMemo(() => [0, 1, 2].map(() => new THREE.Vector3()), []);
@@ -958,8 +1257,9 @@ const MindPoints = ({ data, pointer, playIntro, reduceMotion, onStageChange, vie
     // Sinyal durumu: A insan, B model, C hover/dokunma darbesi
     const signals = useRef({ a: null, b: null, head: -1, wait: 0, c: null, headC: -1, hover: -1, touchTimer: 2 });
 
-    const { geometry, brainLineGeo, globeLineGeo, tree, sphere, conceptLineGeo } = useMemo(() => {
+    const { geometry, brainLineGeo, globeLineGeo, tree, sphere, conceptLineGeo, psycheAspect, psycheSim, dustGeometry, bustGeometry } = useMemo(() => {
         const tree = buildTree(data.count);
+        const psyche = buildPsyche(data.psyche, data.brain.positions, data.count);
 
         const code = buildCode(data.count);
 
@@ -1001,6 +1301,53 @@ const MindPoints = ({ data, pointer, playIntro, reduceMotion, onStageChange, vie
         g.setAttribute("aCode", new THREE.BufferAttribute(code.positions, 3));
         g.setAttribute("aCodeNormal", new THREE.BufferAttribute(code.normals, 3));
         g.setAttribute("aRandom", new THREE.BufferAttribute(random, 1));
+        g.setAttribute("aPsyche", new THREE.BufferAttribute(psyche.points, 4));
+        const mainOffset = new THREE.BufferAttribute(new Float32Array(data.count * 2), 2);
+        mainOffset.setUsage(THREE.DynamicDrawUsage);
+        g.setAttribute("aPsycheOffset", mainOffset);
+
+        // Psyche ince toz katmanı
+        const dustGeometry = new THREE.BufferGeometry();
+        const dustCount = psyche.dustRandom.length;
+        dustGeometry.setAttribute("position", new THREE.BufferAttribute(new Float32Array(dustCount * 3), 3));
+        dustGeometry.setAttribute("aPsyche", new THREE.BufferAttribute(psyche.dust, 4));
+        dustGeometry.setAttribute("aRandom", new THREE.BufferAttribute(psyche.dustRandom, 1));
+        const dustOffset = new THREE.BufferAttribute(new Float32Array(dustCount * 2), 2);
+        dustOffset.setUsage(THREE.DynamicDrawUsage);
+        dustGeometry.setAttribute("aPsycheOffset", dustOffset);
+        dustGeometry.boundingSphere = new THREE.Sphere(new THREE.Vector3(), 10);
+
+        // Etkileşim durumu: ana noktalar ve toz tek dizide (önce ana noktalar); her noktanın yay sertliği farklı
+        const simCount = data.count + dustCount;
+        const simBase = new Float32Array(simCount * 3);
+        const simStiff = new Float32Array(simCount);
+        for (let i = 0; i < simCount; i++) {
+            const src = i < data.count ? psyche.points : psyche.dust;
+            const k = i < data.count ? i : i - data.count;
+            simBase.set([src[k * 4], src[k * 4 + 1], src[k * 4 + 2]], i * 3);
+            simStiff[i] = 0.025 + Math.random() * 0.05;
+        }
+
+        // Büst fotoğrafı: noktalarla aynı kabartmaya sahip ince bölünmüş düzlem (yükseklik 1)
+        const bustGeometry = new THREE.PlaneGeometry(psyche.aspect, 1, 72, 88);
+        const bustPos = bustGeometry.attributes.position;
+        for (let i = 0; i < bustPos.count; i++) {
+            const u = bustPos.getX(i) / psyche.aspect + 0.5;
+            const v = 0.5 - bustPos.getY(i);
+            bustPos.setZ(i, depthAt(data.psyche.depth, u, v));
+        }
+        const psycheSim = {
+            count: data.count,
+            base: simBase,
+            stiff: simStiff,
+            vel: new Float32Array(simCount * 2),
+            mainOffset,
+            dustOffset,
+            prevX: null,
+            prevY: null,
+            burstId: 0,
+            settled: true,
+        };
         g.boundingSphere = new THREE.Sphere(new THREE.Vector3(), 6);
 
         // Ağaç açısında dönmüş haldeki yatay sınırlar (sığdırma hesabı için)
@@ -1022,6 +1369,10 @@ const MindPoints = ({ data, pointer, playIntro, reduceMotion, onStageChange, vie
             tree,
             sphere,
             conceptLineGeo,
+            psycheAspect: psyche.aspect,
+            psycheSim,
+            dustGeometry,
+            bustGeometry,
         };
     }, [data]);
 
@@ -1054,6 +1405,13 @@ const MindPoints = ({ data, pointer, playIntro, reduceMotion, onStageChange, vie
             uConceptOffset: { value: new THREE.Vector3() },
             uGalaxyBrightness: { value: GALAXY_BRIGHTNESS },
             uRaySpeed: { value: GALAXY_RAY_SPEED },
+            uPsyche: { value: 0 },
+            uPsycheCenter: { value: new THREE.Vector3() },
+            uPsycheHeight: { value: 2 },
+            uPsycheAspect: { value: 1 },
+            uPsycheTurn: { value: 0 },
+            uPsycheSweep: { value: 1.2 },
+            uPsycheRot: { value: new THREE.Vector2(0, STAGE_RY[0]) },
             uColorA: { value: ICE },
             uColorB: { value: LAVENDER },
             uColorRim: { value: CYAN },
@@ -1115,6 +1473,96 @@ const MindPoints = ({ data, pointer, playIntro, reduceMotion, onStageChange, vie
         return best;
     };
 
+    // Psyche etkileşimi: imleç ekran konumundan sahne düzlemine (z = 0) çevrilir; yakındaki noktalar itilir,
+    // imlecin hareketiyle sürüklenir, tıklamada dalgayla savrulur ve yay gibi yerlerine döner
+    const stepPsycheSim = (gl, view, sim, height, cx, cy, turn, dustCount, delta) => {
+        const p = pointer.current;
+        const rect = gl.domElement.getBoundingClientRect();
+        const worldPerPx = (view.right - view.left) / rect.width;
+        const inside = p.clientX > -9000;
+        const px = view.left + (p.clientX - rect.left) * worldPerPx;
+        const py = view.top + 0.02 - (p.clientY - rect.top) * worldPerPx;
+        let pvx = 0;
+        let pvy = 0;
+        if (inside && sim.prevX !== null) {
+            pvx = THREE.MathUtils.clamp(px - sim.prevX, -0.08, 0.08);
+            pvy = THREE.MathUtils.clamp(py - sim.prevY, -0.08, 0.08);
+        }
+        sim.prevX = inside ? px : null;
+        sim.prevY = inside ? py : null;
+
+        let burst = false;
+        let bx = 0;
+        let by = 0;
+        if (p.burstId !== sim.burstId) {
+            sim.burstId = p.burstId;
+            bx = view.left + (p.burstX - rect.left) * worldPerPx;
+            by = view.top + 0.02 - (p.burstY - rect.top) * worldPerPx;
+            burst = true;
+        }
+
+        const r = PSYCHE_RADIUS * height;
+        const r2 = r * r;
+        const rb = PSYCHE_BURST * height;
+        // İmleç heykelin yakınında değilse ve noktalar yerindeyse hesap atlanır
+        const near = inside && px > cx - height && px < cx + height && py > cy - height * 0.6 && py < cy + height * 0.6;
+        if (!near && !burst && sim.settled) return;
+
+        const step = Math.min(delta * 60, 2);
+        const damp = Math.pow(PSYCHE_DAMP, step);
+        const push = PSYCHE_PUSH * height * step;
+        const swirl = PSYCHE_SWIRL * height * step;
+        const total = sim.count + dustCount;
+        const main = sim.mainOffset.array;
+        const dust = sim.dustOffset.array;
+        const cosT = Math.cos(turn);
+        const sinT = Math.sin(turn);
+        let moving = 0;
+        for (let i = 0; i < total; i++) {
+            const off = i < sim.count ? main : dust;
+            const k = (i < sim.count ? i : i - sim.count) * 2;
+            let ox = off[k];
+            let oy = off[k + 1];
+            let vx = sim.vel[i * 2] - ox * sim.stiff[i] * step;
+            let vy = sim.vel[i * 2 + 1] - oy * sim.stiff[i] * step;
+            const x = cx + (sim.base[i * 3] * cosT + sim.base[i * 3 + 2] * sinT) * height + ox;
+            const y = cy + sim.base[i * 3 + 1] * height + oy;
+            if (near) {
+                const dx = x - px;
+                const dy = y - py;
+                const d2 = dx * dx + dy * dy;
+                if (d2 < r2) {
+                    const d = Math.sqrt(d2) + 1e-5;
+                    const fall = 1 - d2 / r2;
+                    vx += ((dx / d) * push - (dy / d) * swirl) * fall + pvx * PSYCHE_DRAG * fall;
+                    vy += ((dy / d) * push + (dx / d) * swirl) * fall + pvy * PSYCHE_DRAG * fall;
+                }
+            }
+            if (burst) {
+                const dx = x - bx;
+                const dy = y - by;
+                const d = Math.sqrt(dx * dx + dy * dy) + 1e-5;
+                if (d < rb) {
+                    const fall = 1 - d / rb;
+                    vx += (dx / d) * fall * fall * 0.035 * height;
+                    vy += (dy / d) * fall * fall * 0.035 * height;
+                }
+            }
+            vx *= damp;
+            vy *= damp;
+            ox += vx * step;
+            oy += vy * step;
+            off[k] = ox;
+            off[k + 1] = oy;
+            sim.vel[i * 2] = vx;
+            sim.vel[i * 2 + 1] = vy;
+            moving = Math.max(moving, Math.abs(ox) + Math.abs(oy) + Math.abs(vx) + Math.abs(vy));
+        }
+        sim.settled = moving < 1e-4;
+        sim.mainOffset.needsUpdate = true;
+        sim.dustOffset.needsUpdate = true;
+    };
+
     useFrame(({ clock, camera, gl, size }, delta) => {
         // R3F uniforms nesnesini kopyaladığı için değerler malzemenin kendi nesnesine yazılır
         const u = material.current.uniforms;
@@ -1123,12 +1571,67 @@ const MindPoints = ({ data, pointer, playIntro, reduceMotion, onStageChange, vie
         const elapsed = now - startTime.current;
 
         const intro = playIntro ? Math.min(1, Math.max(0, (elapsed - INTRO_DELAY) / INTRO_DURATION)) : 1;
-        // Döngü saati: kullanıcı bir kümeyi incelerken bekler, bitince kaldığı yerden devam eder
-        if (elapsed > (playIntro ? INTRO_DELAY + INTRO_DURATION : 0) && !paused.current) loopClock.current += delta;
+        // --- Psyche büstü ve döngü ---
+        // Hareketi azaltma tercihinde büst fotoğraf olarak kalır (kendiliğinden dönmez, döngü başlamaz)
+        const ps = psycheState.current;
+        const ctl = control.current;
+        let psycheF = 0;
+        if (ps.phase === "hold") {
+            const userActive = ctl.dragging || performance.now() - ctl.lastInteract < PSYCHE_IDLE * 1000;
+            if (userActive) {
+                ps.m = THREE.MathUtils.damp(ps.m, ctl.m, 10, delta);
+                ps.revealed = true;
+                ps.waitFrom = elapsed;
+            } else if (!reduceMotion && intro >= 1) {
+                if (!ps.revealed) {
+                    // Noktalardan fotoğrafa dönüş (açılışta ve dünyadan dönüşte)
+                    ps.m = Math.max(0, ps.m - delta * PSYCHE_REVEAL_SPEED);
+                    if (ps.m === 0) {
+                        ps.revealed = true;
+                        ps.waitFrom = elapsed;
+                    }
+                } else if (elapsed - ps.waitFrom > PSYCHE_WAIT) {
+                    // Dokunulmazsa kendiliğinden sola döner
+                    ps.m = Math.min(1, ps.m + delta * PSYCHE_AUTO_SPEED);
+                }
+                ctl.m = ps.m;
+            }
+            // Tamamen noktaya dönüşüp bırakılınca noktalar beyne akar
+            ps.fullFor = ps.m > 0.995 && !ctl.dragging ? ps.fullFor + delta : 0;
+            if (!reduceMotion && ps.fullFor > PSYCHE_LEAVE_DELAY) {
+                ps.phase = "toBrain";
+                ps.t = 0;
+            }
+        } else if (ps.phase === "toBrain") {
+            ps.m = 1;
+            ps.t += delta / PSYCHE_TRANSITION;
+            psycheF = Math.min(1, ps.t);
+            if (ps.t >= 1) ps.phase = "loop";
+        } else if (ps.phase === "loop") {
+            psycheF = 1;
+            // Döngü saati: kullanıcı bir kümeyi incelerken bekler, bitince kaldığı yerden devam eder
+            if (!paused.current) loopClock.current += delta;
+            if (loopClock.current >= LOOP_END) {
+                loopClock.current = LOOP_END;
+                ps.phase = "toPsyche";
+                ps.t = 0;
+            }
+        } else {
+            // Son şekilden büste dönüş; noktalar yerleşince döngü saati başa alınır (büst varken görünmez)
+            ps.m = 1;
+            ps.t += delta / PSYCHE_RETURN;
+            psycheF = 1 - Math.min(1, ps.t);
+            if (ps.t >= 1) {
+                ps.phase = "hold";
+                loopClock.current = 0;
+                ps.revealed = false;
+                ps.waitFrom = elapsed;
+                ctl.m = 1;
+            }
+        }
         const loopTime = loopClock.current;
         const loop = getMorph(loopTime);
-        // Hareketi azaltma tercihinde sakin, sabit bir ağaç gösterilir
-        const stage = reduceMotion ? CONCEPT_STAGE : loop.stage;
+        const stage = loop.stage;
         const f = reduceMotion ? 0 : loop.f;
 
         // Dünya, ağaç→dünya geçişi başladığından beri yavaşça döner
@@ -1149,6 +1652,61 @@ const MindPoints = ({ data, pointer, playIntro, reduceMotion, onStageChange, vie
         u.uGlobeAngle.value = globeAngle;
         u.uTreeScale.value = treeScale;
         u.uMobile.value = view.mobile ? 1 : 0;
+        u.uPsyche.value = psycheF;
+
+        // Psyche büstü animasyon alanının ortasında durur (temel sahneye göre boyutlanır, dar sahnede sığacak kadar küçülür).
+        // Sola döndürdükçe (m → 1) büst döner ve cephe sağdan sola ilerleyip fotoğrafı noktalara çevirir
+        const baseH = 2 * camera.position.z * Math.tan(THREE.MathUtils.degToRad(BASE_FOV / 2));
+        const psycheH = Math.min(baseH * PSYCHE_SIZE, ((view.right - view.left) * 0.92) / psycheAspect);
+        const pcx = 0;
+        const pcy = baseH * PSYCHE_LIFT;
+        const idleSway = reduceMotion || ps.phase !== "hold" ? 0 : Math.sin(elapsed * 0.5) * 0.035;
+        const psycheTurn = ps.m * PSYCHE_TURN + idleSway;
+        const psycheSweep = 1.1 - ps.m * 1.35;
+        u.uPsycheCenter.value.set(pcx, pcy, 0);
+        u.uPsycheHeight.value = psycheH;
+        u.uPsycheAspect.value = psycheAspect;
+        u.uPsycheTurn.value = psycheTurn;
+        u.uPsycheSweep.value = psycheSweep;
+
+        const bust = psycheBust.current;
+        bust.visible = psycheF < 1;
+        bust.position.set(pcx, pcy, 0);
+        bust.rotation.y = psycheTurn;
+        bust.scale.setScalar(psycheH);
+        bust.material.uniforms.uSweep.value = psycheSweep;
+        bust.material.uniforms.uOpacity.value = intro;
+
+        // Döndürme kadranı yalnız büst beklerken etkin; düğmenin yeri m'ye göre (yalnızca değişince yazılır)
+        const shown = controlShown.current;
+        const controlActive = ps.phase === "hold" && intro >= 1;
+        if (ctl.el && controlActive !== shown.active) {
+            ctl.el.classList.toggle("is-active", controlActive);
+            shown.active = controlActive;
+        }
+        if (ctl.el && Math.abs(ps.m - shown.m) > 0.003) {
+            ctl.el.style.setProperty("--turn", ps.m.toFixed(3));
+            ctl.el.setAttribute("aria-valuenow", Math.round(ps.m * 100));
+            shown.m = ps.m;
+        }
+
+        // İnce toz: açılışta görünür, noktalar beyne akarken savrulup söner (mobilde yarısı çizilir)
+        const dust = psycheDust.current;
+        const dustCount = view.mobile ? Math.floor(psycheSim.dustOffset.count / 2) : psycheSim.dustOffset.count;
+        dust.visible = psycheF < 1;
+        if (dust.visible) {
+            const du = dust.material.uniforms;
+            du.uTime.value = elapsed;
+            du.uPsyche.value = psycheF;
+            du.uPsycheCenter.value.set(pcx, pcy, 0);
+            du.uPsycheHeight.value = psycheH;
+            du.uPsycheAspect.value = psycheAspect;
+            du.uPsycheTurn.value = psycheTurn;
+            du.uPsycheSweep.value = psycheSweep;
+            du.uOpacity.value = intro;
+            dustGeometry.setDrawRange(0, dustCount);
+            stepPsycheSim(gl, view, psycheSim, psycheH, pcx, pcy, psycheTurn, dustCount, delta);
+        }
 
         // --- Karar sinyalleri (sadece ağaç durağanken) ---
         const s = signals.current;
@@ -1359,8 +1917,11 @@ const MindPoints = ({ data, pointer, playIntro, reduceMotion, onStageChange, vie
             tickText(elapsed);
         }
 
-        brainLines.current.material.opacity = lineWeight(0, stage, f) * intro * 0.16;
-        globeLines.current.material.opacity = lineWeight(2, stage, f) * intro * 0.13;
+        // Beyin çizgileri Psyche noktaları beyne yerleşince belirir
+        brainLines.current.material.opacity = lineWeight(0, stage, f) * intro * 0.16 * THREE.MathUtils.smoothstep(psycheF, 0.7, 1);
+        // Dünyadan büste dönüşte çizgiler ve parlamalar noktalar ayrılmaya başlar başlamaz söner
+        const psycheLeave = THREE.MathUtils.smoothstep(psycheF, 0.75, 1);
+        globeLines.current.material.opacity = lineWeight(2, stage, f) * intro * 0.13 * psycheLeave;
         globeLines.current.rotation.set(GLOBE_TILT, globeAngle, 0);
 
         // Fareyi yumuşak şekilde takip eder, aşamalar arasında döner
@@ -1368,7 +1929,7 @@ const MindPoints = ({ data, pointer, playIntro, reduceMotion, onStageChange, vie
         const eased = f * f * (3 - 2 * f);
 
         // Dünyanın görünürlüğü: atmosfer parlaması ve arka yüzü gizleyen küre
-        const globeWeight = stage === 2 ? 1 - eased : stage === 1 ? eased : 0;
+        const globeWeight = (stage === 2 ? 1 - eased : stage === 1 ? eased : 0) * psycheLeave;
         // Parlamalar dünya tam oluşunca belirir; geçişte arkada disk gibi görünmesinler
         const globeReady = THREE.MathUtils.smoothstep(globeWeight, 0.82, 1);
         atmosphere.current.material.uniforms.uOpacity.value = globeReady * intro * 0.85;
@@ -1418,7 +1979,7 @@ const MindPoints = ({ data, pointer, playIntro, reduceMotion, onStageChange, vie
         }
 
         // Balonlar sadece şekil durağanken gösterilir (-1: geçiş anı)
-        const stageKey = intro < 1 || f > 0 ? -1 : stage;
+        const stageKey = intro < 1 || f > 0 || psycheF < 1 ? -1 : stage;
         if (stageKey !== lastStageKey.current) {
             lastStageKey.current = stageKey;
             onStageChange?.(stageKey);
@@ -1430,10 +1991,52 @@ const MindPoints = ({ data, pointer, playIntro, reduceMotion, onStageChange, vie
         const targetY = baseRy + pointer.current.x * parallax + Math.sin(elapsed * 0.25) * sway;
         g.rotation.y = THREE.MathUtils.damp(g.rotation.y, targetY, 3, delta);
         g.rotation.x = THREE.MathUtils.damp(g.rotation.x, -pointer.current.y * parallax * 0.5, 3, delta);
+        // Psyche noktaları bu dönüşü geri alır (fotoğrafa kilitli kalsınlar)
+        u.uPsycheRot.value.set(g.rotation.x, g.rotation.y);
     });
 
     return (
-        <group ref={group} rotation={[0, STAGE_RY[reduceMotion ? CONCEPT_STAGE : 0], 0]}>
+        <>
+        {/* Psyche büstünün fotoğrafı: dönen grubun dışında, her şeyin arkasında */}
+        <mesh ref={psycheBust} geometry={bustGeometry} renderOrder={-10}>
+            <shaderMaterial
+                uniforms={{
+                    uMap: { value: data.psyche.texture },
+                    uSweep: { value: 1.2 },
+                    uOpacity: { value: 0 },
+                }}
+                vertexShader={canopyGlowVertex}
+                fragmentShader={psycheBustFragment}
+                transparent
+                depthWrite={false}
+            />
+        </mesh>
+        {/* Psyche ince tozu: büstü ana noktalarla birlikte çizer */}
+        <points ref={psycheDust} geometry={dustGeometry} visible={false}>
+            <shaderMaterial
+                uniforms={{
+                    uTime: { value: 0 },
+                    uPsyche: { value: 0 },
+                    uPsycheCenter: { value: new THREE.Vector3() },
+                    uPsycheHeight: { value: 2.5 },
+                    uSize: { value: 22 },
+                    uPixelRatio: { value: Math.min(window.devicePixelRatio, 2) },
+                    uOpacity: { value: 0 },
+                    uPsycheAspect: { value: 1 },
+                    uPsycheTurn: { value: 0 },
+                    uPsycheSweep: { value: 1.2 },
+                    uColorA: { value: ICE },
+                    uColorB: { value: LAVENDER },
+                    uColorHot: { value: CYAN },
+                }}
+                vertexShader={psycheDustVertex}
+                fragmentShader={psycheDustFragment}
+                transparent
+                depthWrite={false}
+                blending={THREE.AdditiveBlending}
+            />
+        </points>
+        <group ref={group} rotation={[0, STAGE_RY[0], 0]}>
             <points geometry={geometry}>
                 <shaderMaterial
                     ref={material}
@@ -1546,6 +2149,7 @@ const MindPoints = ({ data, pointer, playIntro, reduceMotion, onStageChange, vie
                 <lineBasicMaterial color={CYAN} transparent opacity={0} depthWrite={false} blending={THREE.AdditiveBlending} />
             </lineSegments>
         </group>
+        </>
     );
 };
 
@@ -1557,7 +2161,7 @@ const CameraFit = ({ extent, viewRef }) => {
 
     useEffect(() => {
         const extraTop = extent.top;
-        const baseHeight = Math.max(1, size.height - extraTop);
+        const baseHeight = Math.max(1, size.height - extraTop - extent.bottom);
         const baseWidth = Math.max(1, size.width - extent.left - extent.right);
         const tanHalf = Math.tan(THREE.MathUtils.degToRad(BASE_FOV / 2));
         // Dar ekranlarda kamerayı geri çekerek yanlardan kırpılmayı önler
@@ -1568,7 +2172,7 @@ const CameraFit = ({ extent, viewRef }) => {
         camera.fov = THREE.MathUtils.radToDeg(2 * Math.atan(tanFull));
         // Ek alan tuvalin merkezini kaydırır; kamera da kayarak şekilleri eski yerinde tutar
         const camX = ((extent.right - extent.left) / 2) * worldPerPx;
-        camera.position.set(camX, (extraTop / 2) * worldPerPx, z);
+        camera.position.set(camX, ((extraTop - extent.bottom) / 2) * worldPerPx, z);
         camera.updateProjectionMatrix();
 
         viewRef.current = {
@@ -1578,32 +2182,33 @@ const CameraFit = ({ extent, viewRef }) => {
             right: camX + (size.width / 2) * worldPerPx,
             mobile: baseWidth < 520,
             // Sahne masaüstünde header'a doğru uzatıldı mı (≤ 1160px'te uzatılmaz)
-            extended: extent.top + extent.left + extent.right > 0,
+            extended: extent.top + extent.bottom + extent.left + extent.right > 0,
         };
     }, [camera, size, extent, viewRef]);
 
     return null;
 };
 
-// Masaüstünde sahne yukarıda header'ın üst kenarına, sağda header'ın kenarına, solda
+// Masaüstünde sahne yukarıda header'ın üst kenarına (navbar), aşağıda alt kenarına, sağda header'ın kenarına, solda
 // sütunun kenarına kadar uzatılır (metne taşmaz); şekillerin boyutu ve yeri değişmez,
 // ek alanı ağacın dalları kullanır
 const useStageExtent = (wrapperRef) => {
-    const [extent, setExtent] = useState({ top: 0, left: 0, right: 0 });
+    const [extent, setExtent] = useState({ top: 0, bottom: 0, left: 0, right: 0 });
 
     useEffect(() => {
         const measure = () => {
             const el = wrapperRef.current;
             const container = el?.closest(".header-container");
             if (!el || !container || window.innerWidth <= 1160) {
-                setExtent({ top: 0, left: 0, right: 0 });
+                setExtent({ top: 0, bottom: 0, left: 0, right: 0 });
                 return;
             }
             const box = el.getBoundingClientRect();
             const header = container.getBoundingClientRect();
             const column = el.parentElement.getBoundingClientRect();
             setExtent({
-                top: Math.max(0, Math.round(box.top - header.top - 16)),
+                top: Math.max(0, Math.round(box.top - header.top)),
+                bottom: Math.max(0, Math.round(header.bottom - box.bottom)),
                 left: Math.max(0, Math.round(box.left - column.left)),
                 right: Math.max(0, Math.round(header.right - box.right - 12)),
             });
@@ -1621,6 +2226,76 @@ const useStageExtent = (wrapperRef) => {
     return extent;
 };
 
+// Psyche büstünün döndürme alanı: animasyon alanında yatay sürükleme (ve klavyede ok tuşları) büstü döndürür.
+// Sola sürükledikçe büst noktalara, sağa sürükledikçe fotoğrafa döner. Altındaki kadran düğmesi m'yi gösterir
+const PsycheControl = ({ control }) => {
+    const ref = useRef(null);
+    const drag = useRef(null);
+
+    useEffect(() => {
+        control.current.el = ref.current;
+    }, [control]);
+
+    const setTurn = (m) => {
+        control.current.m = THREE.MathUtils.clamp(m, 0, 1);
+        control.current.lastInteract = performance.now();
+        ref.current.classList.add("is-used");
+    };
+    const handleDown = (e) => {
+        if (!ref.current.classList.contains("is-active")) return;
+        drag.current = { x: e.clientX, m: control.current.m, width: ref.current.offsetWidth };
+        control.current.dragging = true;
+        ref.current.classList.add("is-dragging");
+        ref.current.setPointerCapture(e.pointerId);
+    };
+    const handleMove = (e) => {
+        const d = drag.current;
+        if (d) setTurn(d.m - (e.clientX - d.x) / (d.width * 0.7));
+    };
+    const handleEnd = () => {
+        if (!drag.current) return;
+        drag.current = null;
+        control.current.dragging = false;
+        control.current.lastInteract = performance.now();
+        ref.current.classList.remove("is-dragging");
+    };
+    const handleKey = (e) => {
+        if (e.key !== "ArrowLeft" && e.key !== "ArrowRight") return;
+        e.preventDefault();
+        setTurn(control.current.m + (e.key === "ArrowLeft" ? 0.12 : -0.12));
+    };
+
+    return (
+        <div
+            ref={ref}
+            className="psyche-control"
+            role="slider"
+            tabIndex={0}
+            aria-label="Rotate Psyche: left turns her into particles, right brings back the marble"
+            aria-valuemin={0}
+            aria-valuemax={100}
+            aria-valuenow={0}
+            onPointerDown={handleDown}
+            onPointerMove={handleMove}
+            onPointerUp={handleEnd}
+            onPointerCancel={handleEnd}
+            onKeyDown={handleKey}
+        >
+            <div className="psyche-control__dial" aria-hidden="true">
+                <svg viewBox="0 0 240 64">
+                    <path className="psyche-control__arc" d="M24 18 Q120 62 216 18" />
+                    <path className="psyche-control__arrow psyche-control__arrow--left" d="M30 8 L22 17 L33 21" />
+                    <path className="psyche-control__arrow psyche-control__arrow--right" d="M210 8 L218 17 L207 21" />
+                </svg>
+                <span className="psyche-control__knob" />
+                <span className="psyche-control__end psyche-control__end--left">Neural</span>
+                <span className="psyche-control__end psyche-control__end--right">Marble</span>
+            </div>
+            <span className="psyche-control__label">Drag to rotate</span>
+        </div>
+    );
+};
+
 const MindMorph = ({ playIntro = false, onStageChange }) => {
     const data = useMindData();
     const pointer = usePointer();
@@ -1629,6 +2304,8 @@ const MindMorph = ({ playIntro = false, onStageChange }) => {
     const labelRefs = useRef([]);
     const extent = useStageExtent(wrapperRef);
     const [isVisible, setIsVisible] = useState(true);
+    // Büstün döndürülme durumu (kadran ile sahne arasında paylaşılır). m: 0 fotoğraf, 1 nokta
+    const control = useRef({ m: playIntro ? 1 : 0, dragging: false, lastInteract: -1e9, el: null });
 
     const reduceMotion = useMemo(() => window.matchMedia("(prefers-reduced-motion: reduce)").matches, []);
 
@@ -1642,7 +2319,7 @@ const MindMorph = ({ playIntro = false, onStageChange }) => {
     return (
         <div ref={wrapperRef} className="mind-morph">
             {data && (
-                <div className="mind-morph__stage" style={{ top: -extent.top, left: -extent.left, right: -extent.right }}>
+                <div className="mind-morph__stage" style={{ top: -extent.top, bottom: -extent.bottom, left: -extent.left, right: -extent.right }}>
                     <Canvas
                         camera={{ position: [0, 0, 3.7], fov: BASE_FOV }}
                         dpr={[1, 2]}
@@ -1658,6 +2335,7 @@ const MindMorph = ({ playIntro = false, onStageChange }) => {
                             onStageChange={onStageChange}
                             viewRef={viewRef}
                             labelRefs={labelRefs}
+                            control={control}
                         />
                     </Canvas>
                     {/* Seçili kümenin üç kavram etiketi (kameraya dönük, 3D noktalara bağlı) */}
@@ -1675,6 +2353,7 @@ const MindMorph = ({ playIntro = false, onStageChange }) => {
                     )}
                 </div>
             )}
+            {data && <PsycheControl control={control} />}
         </div>
     );
 };
