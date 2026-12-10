@@ -25,7 +25,8 @@ export async function seedTestUser(): Promise<void> {
   // Create fresh test user
   await payload.create({
     collection: 'users',
-    data: testUser,
+    // Rol alanı zorunlu; admin e2e testleri tam yetkili kullanıcı bekler
+    data: { ...testUser, roles: 'admin' },
   })
 }
 

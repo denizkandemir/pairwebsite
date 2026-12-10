@@ -1,67 +1,175 @@
-# Payload Blank Template
+# PAIR – Backend
 
-This template comes configured with the bare minimum to get started on anything you need.
+PAIR web sitesinin içerik yönetim backend'i. [Payload CMS 3](https://payloadcms.com/docs) ve Next.js 16 ile yazıldı, veritabanı PostgreSQL.
 
-## Quick start
+Backend'in kendi ön yüzü yok. Kök adres (`/`) yönetim paneline (`/admin`) yönlenir. Site ön yüzü `../frontend` klasöründe.
 
-This template can be deployed directly from our Cloud hosting and it will setup MongoDB and cloud S3 object storage for media.
+## Gereksinimler
 
-## Quick Start - local setup
+- Node.js `^22.23.4` veya `>=24.22.1`
+- npm (projede `package-lock.json` var; pnpm ya da yarn kullanmayın)
+- Docker (yerel PostgreSQL için)
 
-To spin up this template locally, follow these steps:
+## Kurulum
 
-### Clone
+```bash
+cd backend
+cp .env.example .env        # sonra değerleri doldurun (aşağıya bakın)
+npm install
+docker compose up -d db     # PostgreSQL'i arka planda başlatır
+npm run dev                 # http://localhost:3000 → /admin
+```
 
-After you click the `Deploy` button above, you'll want to have standalone copy of this repo on your machine. If you've already cloned this repo, skip to [Development](#development).
+Veritabanı konteyneri `127.0.0.1:5433` portunu dinler (makinedeki başka bir Postgres ile çakışmasın diye 5432 değil). Veriler `pair_pgdata` volume'unda kalıcıdır.
 
-### Development
+Konteyneri durdurmak için `docker compose stop db` kullanın. `docker compose down -v` volume'u da siler, yani **tüm veriler gider**.
 
-1. First [clone the repo](#clone) if you have not done so already
-2. `cd my-project && cp .env.example .env` to copy the example environment variables. You'll need to add the `MONGODB_URL` from your Cloud project to your `.env` if you want to use S3 storage and the MongoDB database that was created for you.
+## Ortam değişkenleri (`.env`)
 
-3. `pnpm install && pnpm dev` to install dependencies and start the dev server
-4. open `http://localhost:3000` to open the app in your browser
+| Değişken            | Açıklama                                                                                                                         |
+| ------------------- | -------------------------------------------------------------------------------------------------------------------------------- |
+| `POSTGRES_PASSWORD` | Docker'daki Postgres kullanıcısının (`pair`) şifresi. `docker compose` bu değeri `.env`'den okur.                                |
+| `DATABASE_URL`      | Payload'ın bağlandığı adres: `postgres://pair:<POSTGRES_PASSWORD>@127.0.0.1:5433/pair`. Şifre, yukarıdakiyle aynı olmalı.          |
+| `PAYLOAD_SECRET`    | JWT ve şifreleme için gizli anahtar. Uzun ve rastgele olsun, örneğin `openssl rand -hex 32`. Değiştirilirse tüm oturumlar düşer. |
+| `S3_*`              | Dosya depolama (isteğe bağlı). Ayrıntılar için [Dosya depolama](#dosya-depolama) bölümüne bakın.                                  |
 
-That's it! Changes made in `./src` will be reflected in your app. Follow the on-screen instructions to login and create your first admin user. Then check out [Production](#production) once you're ready to build and serve your app, and [Deployment](#deployment) when you're ready to go live.
+`.env` dosyası git'e eklenmez. Paylaşılması gereken bir değer olursa `.env.example`'ı güncelleyin.
 
-#### Docker (Optional)
+## npm komutları
 
-If you prefer to use Docker for local development instead of a local MongoDB instance, the provided docker-compose.yml file can be used.
+| Komut                        | Ne yapar                                                                     |
+| ---------------------------- | ---------------------------------------------------------------------------- |
+| `npm run dev`                | Geliştirme sunucusu (http://localhost:3000)                                  |
+| `npm run devsafe`            | `.next` önbelleğini silip geliştirme sunucusunu başlatır                     |
+| `npm run build`              | Production derlemesi                                                         |
+| `npm start`                  | Derlenmiş uygulamayı çalıştırır                                              |
+| `npm run generate:types`     | Koleksiyonlardan `src/payload-types.ts` dosyasını yeniden üretir             |
+| `npm run generate:importmap` | Panel için özel bileşen import haritasını yeniden üretir                     |
+| `npm run lint`               | ESLint                                                                       |
+| `npx tsc --noEmit`           | Tip kontrolü                                                                 |
+| `npm run test:int`           | Entegrasyon testleri (Vitest)                                                |
+| `npm run test:e2e`           | Uçtan uca testler (Playwright; gerekirse dev sunucusunu kendisi başlatır)    |
+| `npm test`                   | İki test grubunu sırayla çalıştırır                                          |
 
-To do so, follow these steps:
+Koleksiyonlarda alan ekleyip çıkardıktan sonra `npm run generate:types` çalıştırın. Panele özel bileşen eklediyseniz `npm run generate:importmap` da çalıştırın.
 
-- Modify the `MONGODB_URL` in your `.env` file to `mongodb://127.0.0.1/<dbname>`
-- Modify the `docker-compose.yml` file's `MONGODB_URL` to match the above `<dbname>`
-- Run `docker-compose up` to start the database, optionally pass `-d` to run in the background.
+> Testler `.env`'deki veritabanını kullanır. Admin e2e testi `dev@payloadcms.com` kullanıcısını oluşturur ve test bitince siler.
 
-## How it works
+## Veritabanı şeması
 
-The Payload config is tailored specifically to the needs of most websites. It is pre-configured in the following ways:
+Henüz migration kullanılmıyor. Geliştirme sırasında Payload şemayı koleksiyon tanımlarına göre otomatik günceller (`push` modu). Production'a geçmeden önce migration akışına geçilmeli:
 
-### Collections
+```bash
+npm run payload migrate:create
+npm run payload migrate
+```
 
-See the [Collections](https://payloadcms.com/docs/configuration/collections) docs for details on how to extend this functionality.
+## İlk admin kullanıcısı
 
-- #### Users (Authentication)
+1. Boş bir veritabanıyla `npm run dev` çalıştırıp http://localhost:3000 adresini açın.
+2. Payload sizi "ilk kullanıcıyı oluştur" ekranına götürür.
+3. Burada oluşturulan kullanıcı otomatik olarak **admin** olur.
 
-  Users are auth-enabled collections that have access to the admin panel.
+Sonraki kullanıcıları yalnızca bir admin, panelden **Users → Create New** ile ekleyebilir. Dışarıdan kayıt olunamaz.
 
-  For additional help, see the official [Auth Example](https://github.com/payloadcms/payload/tree/3.x/examples/auth) or the [Authentication](https://payloadcms.com/docs/authentication/overview#authentication-overview) docs.
+Uygulama her açılışta veritabanında en az bir admin olup olmadığını kontrol eder. Hiç admin yoksa (örneğin rol sistemi eklenmeden önce oluşturulmuş kullanıcılar varsa) **en eski kullanıcı** admin yapılır ve bu durum sunucu log'una yazılır.
 
-- #### Media
+## Roller
 
-  This is the uploads enabled collection. It features pre-configured sizes, focal point and manual resizing to help you manage your pictures.
+Her kullanıcının tek bir rolü vardır. Yeni kullanıcıların varsayılan rolü `copywriter`'dır.
 
-### Docker
+| Yetki                                  | `admin`        | `copywriter`         |
+| -------------------------------------- | -------------- | -------------------- |
+| Yönetim paneline giriş                 | ✅             | ✅                   |
+| Kullanıcıları görme                    | Hepsi          | Yalnızca kendisi     |
+| Kullanıcı bilgilerini güncelleme       | Hepsi          | Yalnızca kendisi     |
+| Kullanıcı oluşturma / silme            | ✅             | ❌                   |
+| Rol atama / değiştirme                 | ✅             | ❌ (kendisi dahil)   |
 
-Alternatively, you can use [Docker](https://www.docker.com) to spin up this template locally. To do so, follow these steps:
+Rol JWT'ye de yazılır (`saveToJWT`). Ancak Payload her istekte kullanıcıyı veritabanından okuduğu için rol değişikliği bir sonraki istekte hemen geçerli olur.
 
-1. Follow [steps 1 and 2 from above](#development), the docker-compose file will automatically use the `.env` file in your project root
-1. Next run `docker-compose up`
-1. Follow [steps 4 and 5 from above](#development) to login and create your first admin user
+Erişim kuralları `src/access/` altında:
 
-That's it! The Docker instance will help you get up and running quickly while also standardizing the development environment across your teams.
+- `isAdmin`: yalnızca admin (koleksiyon seviyesi)
+- `isAdminOrCopywriter`: iki rolden biri (koleksiyon seviyesi)
+- `isAdminOrSelf`: admin her kaydı, diğer kullanıcılar yalnızca kendi kaydını görür
+- `isAdminField`: yalnızca admin (alan seviyesi)
 
-## Questions
+Yeni koleksiyonlarda bu yardımcıları kullanın.
 
-If you have any issues or questions, reach out to us on [Discord](https://discord.com/invite/payload) or start a [GitHub discussion](https://github.com/payloadcms/payload/discussions).
+## Dosya depolama
+
+Yüklenen dosyalar iki koleksiyonda tutulur:
+
+| Koleksiyon  | Ne için                                  | Kabul edilen türler | Zorunlu alan |
+| ----------- | ---------------------------------------- | ------------------- | ------------ |
+| `media`     | Görseller                                | `image/*`           | `alt`        |
+| `documents` | Bülten PDF'leri, docx öneri dosyaları    | PDF, docx           | `title`      |
+
+- **Okuma** herkese açıktır. Oluşturma, güncelleme ve silme `admin` ile `copywriter` rollerine açıktır.
+- **Boyut sınırı** dosya başına 10 MB'tır. Sınır `src/payload.config.ts` içinde `MAX_UPLOAD_BYTES` / `upload.limits.fileSize` ile tanımlıdır. Aşan yükleme `413` ile reddedilir.
+- **Görsel boyutları:** Her görselden sharp ile WebP formatında `thumbnail` (400px), `card` (800px) ve `cover` (1600px genişlik) üretilir. En-boy oranı korunur. Orijinali hedef genişlikten küçükse o boyut büyütülerek üretilmez. Panelde odak noktası seçilebilir.
+
+### Yerel geliştirme
+
+`S3_BUCKET` boşsa S3 eklentisi kapalıdır. Dosyalar proje kökündeki `media/` ve `documents/` klasörlerine yazılır. Bu klasörler git'e eklenmez. Yerelde ek bir ayar gerekmez.
+
+### Railway Bucket
+
+Production'da dosyalar Railway Bucket'ta (S3 uyumlu) tutulur. Ayarlar `src/storage.ts` içinde. Değerler bucket'ın **Credentials** sekmesinde bulunur. Railway servisinde değişken referansıyla bağlanabilir, örneğin `S3_BUCKET=${{Bucket.BUCKET}}` (bucket servisinin adı farklıysa ona göre değiştirin).
+
+| Değişken               | Railway karşılığı   | Not                                                    |
+| ---------------------- | ------------------- | ------------------------------------------------------ |
+| `S3_BUCKET`            | `BUCKET`            | `RAILWAY_BUCKET_NAME` değil; S3 API'deki gerçek ad     |
+| `S3_ENDPOINT`          | `ENDPOINT`          | Örn. `https://t3.storageapi.dev`                       |
+| `S3_REGION`            | `REGION`            | Genelde `auto` (boşsa `auto` kullanılır)               |
+| `S3_ACCESS_KEY_ID`     | `ACCESS_KEY_ID`     |                                                        |
+| `S3_SECRET_ACCESS_KEY` | `SECRET_ACCESS_KEY` |                                                        |
+| `S3_FORCE_PATH_STYLE`  | —                   | Varsayılan `false`. Ayrıntısı aşağıda.                 |
+
+**Path-style mi, virtual-hosted mı?** Railway yeni bucket'larda virtual-hosted stil kullanır, bu da AWS SDK'nın varsayılanıdır. Bu yüzden `forcePathStyle` varsayılan olarak kapalıdır. Eski bucket'lar path-style isteyebilir. Credentials sekmesi path-style gösteriyorsa `S3_FORCE_PATH_STYLE=true` verin.
+
+**Dosyalar nasıl sunuluyor?** Railway bucket'ları özeldir; public bucket desteklenmiyor. Akış şöyle:
+
+1. Dosya adresi `/api/media/file/<ad>` (veya `/api/documents/file/<ad>`) olarak kalır.
+2. Payload isteği alır ve koleksiyonun okuma erişimini kontrol eder.
+3. Payload istemciyi 1 saat geçerli bir imzalı S3 URL'sine `302` ile yönlendirir (`signedDownloads`).
+4. Dosyanın kendisi doğrudan bucket'tan iner.
+
+Dosyayı Payload'ın kendisinin akıtması yerine bu yöntemi seçtik çünkü:
+
+- Dosya baytları backend servisinden geçmez. Railway'de bucket egress ücretsiz, servis egress ücretlidir. Büyük PDF'ler sunucuyu meşgul etmez.
+- Erişim kontrolü yine Payload'da yapılır. Bir koleksiyonun okuması ileride kısıtlanırsa dosyalar da otomatik olarak kısıtlanır.
+- Kalıcı adres Payload adresidir. İmzalı URL'nin süresinin dolması sorun olmaz, çünkü her istekte yenisi üretilir.
+
+Bedeli: Her dosya için fazladan bir yönlendirme adımı olur ve imzalı URL'ler değiştiği için tarayıcı/CDN önbelleği Payload üzerinden akıtmaya göre daha zayıftır. Görsel trafiği artarsa ön yüze bir CDN/görsel optimizasyon katmanı eklemek yeniden değerlendirilebilir.
+
+`alwaysInsertFields` açık olduğu için eklentinin eklediği `prefix` alanı, S3 kapalıyken de şemada bulunur. Böylece yerel ve production veritabanı şemaları aynı kalır.
+
+## Proje yapısı
+
+```txt
+src/
+├── access/              # Rol tabanlı erişim yardımcıları
+├── app/(payload)/       # Payload paneli ve REST/GraphQL API rotaları (otomatik, elle düzenlemeyin)
+├── collections/         # Users, Media, Documents
+├── hooks/               # İlk kullanıcıyı admin yapma, açılışta admin kontrolü
+├── payload.config.ts    # Koleksiyonlar, eklentiler, yükleme boyutu sınırı
+├── storage.ts           # Railway Bucket (S3) ayarları
+└── payload-types.ts     # Otomatik üretilir (npm run generate:types)
+tests/
+├── e2e/                 # Playwright
+├── int/                 # Vitest
+└── helpers/
+```
+
+API adresleri:
+
+- REST: `/api/<koleksiyon>`, örneğin `/api/media`
+- GraphQL: `/api/graphql`
+- GraphQL playground: `/api/graphql-playground`
+
+## Kaynaklar
+
+- Payload dokümantasyonu: https://payloadcms.com/docs
+- Projeye özel Payload notları: `.claude/skills/payload/SKILL.md`

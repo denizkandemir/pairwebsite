@@ -1,20 +1,13 @@
-import { test, expect, Page } from '@playwright/test'
+import { test, expect } from '@playwright/test'
 
-test.describe('Frontend', () => {
-  let page: Page
+// Backend'in ana sayfası yok; kök adres next.config.ts'teki redirect ile panele yönlenir.
+// Bu test o yönlendirmenin bozulmadığını doğrular.
+test.describe('Kök adres', () => {
+  test('/ adresi yönetim paneline yönlendirir', async ({ page }) => {
+    await page.goto('http://localhost:3000/')
 
-  test.beforeAll(async ({ browser }, testInfo) => {
-    const context = await browser.newContext()
-    page = await context.newPage()
-  })
-
-  test('can go on homepage', async ({ page }) => {
-    await page.goto('http://localhost:3000')
-
-    await expect(page).toHaveTitle(/Payload Blank Template/)
-
-    const heading = page.locator('h1').first()
-
-    await expect(heading).toHaveText('Welcome to your new project.')
+    // Giriş yapılmamışsa panel ayrıca /admin/login'e yönlendirir; ikisi de kabul.
+    await expect(page).toHaveURL(/\/admin(\/login)?$/)
+    await expect(page.locator('#field-email')).toBeVisible()
   })
 })

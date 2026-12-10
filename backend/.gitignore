@@ -49,3 +49,6 @@ node_modules/
 /playwright-report/
 /blob-report/
 /playwright/.cache/
+
+# Yerel depolama (S3_BUCKET tanımlı değilken yüklenen dosyalar)
+/documents

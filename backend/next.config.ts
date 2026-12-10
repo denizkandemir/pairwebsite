@@ -23,6 +23,17 @@ const nextConfig: NextConfig = {
 
     return webpackConfig
   },
+  // Backend'in kendi ön yüzü yok; kök adres doğrudan yönetim paneline gider.
+  // permanent: false (307) – tarayıcı kalıcı olarak önbelleğe almasın, ileride değiştirilebilsin.
+  async redirects() {
+    return [
+      {
+        source: '/',
+        destination: '/admin',
+        permanent: false,
+      },
+    ]
+  },
   turbopack: {
     root: path.resolve(dirname),
   },
