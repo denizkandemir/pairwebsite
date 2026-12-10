@@ -1,0 +1,4 @@
+# Tek sayfalık uygulama: /events/6 gibi yollar yenilenince Netlify 404 vermesin,
+# index.html açılsın ve sayfayı React Router göstersin.
+# Var olan dosyalar (görseller, PDF'ler vb.) bu kuraldan etkilenmez, doğrudan sunulur.
+/*    /index.html    200

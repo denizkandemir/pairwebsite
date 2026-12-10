@@ -4,10 +4,14 @@ import { useParams, Link } from "react-router-dom";
 import { useState, useEffect } from "react";
 import useFadeInOnScroll from "../../hooks/FadeInAnimation/FadeInAnimation";
 import { newsletterArticles } from "../../objects/NewsletterArticles";
-import pairLogo from "/pairLogo.png";
 import speakerImg from "/speaker.png";
 import useSeoMeta from "../../hooks/useSeoMeta";
 import { buildArticlePageSeo, pageSeo } from "../../seo/pageSeo";
+import ArticleBody from "../ArticleBody/ArticleBody";
+
+// Tam metin JSON'ları (scripts/pdf-to-json.mjs çıktısı) ayrı parçalar halinde,
+// yalnızca ilgili makale açıldığında yüklenir
+const articleContents = import.meta.glob("../../objects/articles/article-*.json", { import: "default" });
 
 const NewsletterDetails = () => {
 
@@ -17,6 +21,7 @@ const NewsletterDetails = () => {
     const [loadingArticle, setLoadingArticle] = useState(true);
     const [relatedArticles, setRelatedArticles] = useState([]);
     const [fadeReady, setFadeReady] = useState(false);
+    const [articleBlocks, setArticleBlocks] = useState([]);
 
     useEffect(() => {
         setFadeReady(false);
@@ -40,16 +45,29 @@ const NewsletterDetails = () => {
         }
     }, [id]);
 
+    // Makalenin tam metnini yükle
+    useEffect(() => {
+        let cancelled = false;
+        setArticleBlocks([]);
+        const loadContent = articleContents[`../../objects/articles/article-${id}.json`];
+        if (loadContent) {
+            loadContent()
+                .then((content) => {
+                    if (!cancelled) setArticleBlocks(content.blocks || []);
+                })
+                .catch(() => {
+                    // İçerik yüklenemezse sayfa kısa giriş metni ve PDF ile çalışmaya devam eder
+                });
+        }
+        return () => {
+            cancelled = true;
+        };
+    }, [id]);
+
     useFadeInOnScroll('.fade-in', fadeReady);
 
     const seoConfig = article ? buildArticlePageSeo(article) : pageSeo.newsletter;
     useSeoMeta(seoConfig);
-
-    const handleDownloadPDF = () => {
-        // PDF download functionality
-        alert(`Downloading ${article.title} as PDF...`);
-        // In production, this would trigger actual PDF download
-    };
 
     if (loadingArticle || !article) {
         return (
@@ -89,6 +107,7 @@ const NewsletterDetails = () => {
                         <h1 className="article-main-title">{article.title}</h1>
 
                         <div className="article-meta-info">
+                            <span className="article-category-tag">{article.category}</span>
                             <div className="meta-item">
                                 <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
                                     <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
@@ -127,10 +146,27 @@ const NewsletterDetails = () => {
                         <div className="article-description-section">
                             <h2>Full Article</h2>
                             <div className="article-description">
+                                {/* Kısa giriş metni */}
                                 {article.texts && article.texts.map((textObj) => (
                                     <p key={textObj.id}>{textObj.text}</p>
                                 ))}
                             </div>
+
+                            {/* PDF'ten dönüştürülen tam metin */}
+                            <ArticleBody blocks={articleBlocks} />
+
+                            {article.pdf && (
+                                <div className="article-download">
+                                    <a href={article.pdf} download className="article-download-button">
+                                        <span>Download PDF</span>
+                                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+                                            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                                            <polyline points="7 10 12 15 17 10"></polyline>
+                                            <line x1="12" y1="15" x2="12" y2="3"></line>
+                                        </svg>
+                                    </a>
+                                </div>
+                            )}
                         </div>
 
                         <div className="article-highlights-section">
@@ -164,65 +200,6 @@ const NewsletterDetails = () => {
                                     <div>
                                         <h4>Comprehensive</h4>
                                         <p>Deep dive into the topic</p>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-
-                    {/* Right Column - CTA Card */}
-                    <div className="article-sidebar fade-in">
-                        <div className="article-cta-card">
-                            <div className="cta-header">
-                                <div className="cta-logo">
-                                        <img src={pairLogo} alt="PAIR Research Lab logo" loading="lazy" decoding="async" />
-                                </div>
-                            </div>
-
-                            <div className="cta-content">
-                                <div className="cta-category-info">
-                                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                                        <path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"></path>
-                                        <line x1="7" y1="7" x2="7.01" y2="7"></line>
-                                    </svg>
-                                    <div>
-                                        <p className="category-label">{article.category}</p>
-                                    </div>
-                                </div>
-
-
-                                <a
-                                    href={article.pdf}
-                                    download
-                                    className="link download-button"
-                                >
-                                    <span>Download PDF</span>
-                                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                                        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
-                                        <polyline points="7 10 12 15 17 10"></polyline>
-                                        <line x1="12" y1="15" x2="12" y2="3"></line>
-                                    </svg>
-                                </a>
-
-
-                                <div className="cta-divider"></div>
-
-                                <div className="cta-info-list">
-                                    <div className="info-item">
-                                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                                            <circle cx="12" cy="12" r="10"></circle>
-                                            <polyline points="12 6 12 12 16 14"></polyline>
-                                        </svg>
-                                        <span>{article.readTime}</span>
-                                    </div>
-                                    <div className="info-item">
-                                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                                            <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
-                                            <circle cx="9" cy="7" r="4"></circle>
-                                            <path d="M23 21v-2a4 4 0 0 0-3-3.87"></path>
-                                            <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
-                                        </svg>
-                                        <span>{article.authors?.length || 0} Authors</span>
                                     </div>
                                 </div>
                             </div>
