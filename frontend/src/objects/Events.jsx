@@ -21,6 +21,9 @@ import aviaLogo from "/partners/avia.png";
 import kawepaleLogo from "/partners/kawepale.png";
 import pracaLogo from "/partners/praca.png";
 import moyaLogo from "/partners/moya.png";
+import playLogo from "/partners/play.png";
+import apiusLogo from "/partners/apius.png";
+import uxGirlLogo from "/partners/uxgirl.png";
 
 const formatDate = (date) => {
     return new Date(date).toLocaleDateString('en-US', {
@@ -457,58 +460,62 @@ export const allEvents = [
             },
             {
                 id: 2,
-                text: ` - 10:00–10:10 · Opening Ceremony: welcome and introduction by AIESEC and PAIR.`
+                text: ` - 09:00–09:45 · Registration`
             },
             {
                 id: 3,
-                text: ` - 10:15–10:40 · Keynote | Mainfreight: a perspective from our main partner.`
+                text: ` - 10:00–10:10 · Opening Ceremony: welcome and introduction by AIESEC and PAIR.`
             },
             {
                 id: 4,
-                text: ` - 10:40–10:55 · Coffee Break`
+                text: ` - 10:15–10:40 · Keynote | Prof. Włodzisław Duch: Limits of AI and Future Professional Opportunities.`
             },
             {
                 id: 5,
-                text: ` - 11:00–11:25 · Keynote | Professor W. Duch: Limits of AI and Future Professional Opportunities.`
+                text: ` - 10:40–10:55 · Coffee Break`
             },
             {
                 id: 6,
-                text: ` - 11:25–11:50 · Keynote | United Nations: exploring AI from an international perspective.`
+                text: ` - 11:00–11:25 · Keynote | Mainfreight | André da Silva Machado: The Human Element and Its Importance in the Future.`
             },
             {
                 id: 7,
-                text: ` - 11:55–13:05 · Lunch & Networking: connect with other participants and enjoy additional event attractions.`
+                text: ` - 11:25–11:50 · Keynote | United Nations Information Centre in Warsaw | Aleksandra Szorc`
             },
             {
                 id: 8,
-                text: ` - 13:10–13:35 · Keynote | UNICEF | Dr Natalia Szulc: Artificial Intelligence, Real-World Risks: Protecting Children and Youth.`
+                text: ` - 12:05–12:30 · Keynote | UNICEF Poland | Dr Natalia Szulc: Artificial Intelligence, Real-World Risks: Protecting Children and Youth.`
             },
             {
                 id: 9,
-                text: ` - 13:45–15:15 · Panel Discussion: Youth and AI – Preparing for the Future.`
+                text: ` - 12:30–13:35 · Lunch & Networking: connect with other participants and enjoy additional event attractions.`
             },
             {
                 id: 10,
-                text: ` - 15:30–17:00 · Interactive Workshops: practical sessions exploring career opportunities, AI and professional development.`
+                text: ` - 13:45–15:15 · Panel Discussion: What AI Really Means for Young People? With 42 Warsaw, Mainfreight, UNICEF and Dr Wouter de Raad.`
             },
             {
                 id: 11,
-                text: ` - 17:00–17:10 · Coffee Break`
+                text: ` - 15:30–17:00 · Interactive Workshops: practical sessions exploring career opportunities, AI and professional development.`
             },
             {
                 id: 12,
-                text: ` - 17:15–17:30 · Keynote | Maciej Krystian Szymański`
+                text: ` - 17:10–17:35 · Keynote | Maciej Krystian Szymański: Human-Centered AI Is Built by Communities, Not Corporations. A look at projects like Bielik, a Polish open LLM built by people rather than by big tech.`
             },
             {
                 id: 13,
-                text: ` - 17:30–17:50 · Official Closing: closing remarks from the Organising Committee.`
+                text: ` - 17:35–17:45 · Closing Speech by the Organising Committee`
             },
             {
                 id: 14,
-                text: `Who should attend? University students, recent graduates and young professionals aged 18–30 who are interested in psychology, artificial intelligence, technology and the future of work. No AI expertise required, just curiosity.`
+                text: ` - 17:45–17:55 · Closing of the Conference: acknowledgements.`
             },
             {
                 id: 15,
+                text: `Who should attend? University students, recent graduates and young professionals aged 18–30 who are interested in psychology, artificial intelligence, technology and the future of work. No AI expertise required, just curiosity.`
+            },
+            {
+                id: 16,
                 text: `Awareness over fear, curiosity over uncertainty. Don't just keep up with the future, help shape it. Join us on 5 December 2026 at the Faculty of Psychology, University of Warsaw.`
             }
         ],
@@ -521,11 +528,11 @@ export const allEvents = [
         speakers: [
             {
                 id: 1,
-                name: "Professor W. Duch",
+                name: "Prof. Włodzisław Duch",
                 img: speakerSvg,
                 title: "Keynote Speaker",
                 university: "",
-                bio: "Professor W. Duch delivers the keynote \"Limits of AI and Future Professional Opportunities\".",
+                bio: "Prof. Włodzisław Duch delivers the keynote \"Limits of AI and Future Professional Opportunities\".",
                 interests: [
                     "Limits of AI",
                     "Future of Work"
@@ -533,6 +540,30 @@ export const allEvents = [
             },
             {
                 id: 2,
+                name: "André da Silva Machado",
+                img: speakerSvg,
+                title: "Keynote Speaker & Panellist",
+                university: "Mainfreight",
+                bio: "André da Silva Machado of Mainfreight delivers the keynote \"The Human Element and Its Importance in the Future\" and joins the panel discussion.",
+                interests: [
+                    "Human Element",
+                    "Future of Work"
+                ]
+            },
+            {
+                id: 3,
+                name: "Aleksandra Szorc",
+                img: speakerSvg,
+                title: "Keynote Speaker",
+                university: "United Nations Information Centre in Warsaw",
+                bio: "Aleksandra Szorc of the United Nations Information Centre in Warsaw delivers a keynote exploring AI from an international perspective.",
+                interests: [
+                    "International Perspective on AI",
+                    "United Nations"
+                ]
+            },
+            {
+                id: 4,
                 name: "Dr Natalia Szulc",
                 img: speakerSvg,
                 title: "Keynote Speaker",
@@ -544,15 +575,39 @@ export const allEvents = [
                 ]
             },
             {
-                id: 3,
+                id: 5,
+                name: "Aleksandra Czetwertyńska",
+                img: speakerSvg,
+                title: "Panellist",
+                university: "42 Warsaw",
+                bio: "Aleksandra Czetwertyńska of 42 Warsaw joins the panel discussion \"What AI Really Means for Young People?\".",
+                interests: [
+                    "Youth and AI",
+                    "Future Skills"
+                ]
+            },
+            {
+                id: 6,
+                name: "Dr Wouter de Raad",
+                img: speakerSvg,
+                title: "Panellist",
+                university: "",
+                bio: "Dr Wouter de Raad joins the panel discussion \"What AI Really Means for Young People?\".",
+                interests: [
+                    "Youth and AI",
+                    "Future of Work"
+                ]
+            },
+            {
+                id: 7,
                 name: "Maciej Krystian Szymański",
                 img: speakerSvg,
                 title: "Keynote Speaker",
                 university: "",
-                bio: "Maciej Krystian Szymański delivers the closing keynote of the forum.",
+                bio: "Maciej Krystian Szymański delivers the closing keynote \"Human-Centered AI Is Built by Communities, Not Corporations\", looking at projects like Bielik, a Polish open LLM built by people rather than by big tech.",
                 interests: [
-                    "AI",
-                    "Future Skills"
+                    "Open-Source AI",
+                    "Community-Built LLMs"
                 ]
             }
         ],
@@ -563,6 +618,9 @@ export const allEvents = [
             { name: "KawePale", logo: kawepaleLogo },
             { name: "Praca.pl", logo: pracaLogo },
             { name: "Moya Matcha", logo: moyaLogo },
+            { name: "Play", logo: playLogo },
+            { name: "Apius Technologies", logo: apiusLogo },
+            { name: "UX Girl", logo: uxGirlLogo },
         ]
     },
 

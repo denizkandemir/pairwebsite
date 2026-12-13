@@ -438,7 +438,7 @@ const EventDetails = () => {
         {/* Partnerler: iki özdeş grup yan yana kayar, biri bitince diğeri yerini alır (sonsuz döngü) */}
         {event.partners?.length > 0 && (
           <div className="event-partners-section">
-            <h2>Our Partners</h2>
+            <h2>Partners and Patrons</h2>
             <div className="partners-marquee">
               <div className="partners-track">
                 {[0, 1].map((copy) => (

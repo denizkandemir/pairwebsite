@@ -5,6 +5,7 @@ import { useState, useEffect } from "react";
 import useFadeInOnScroll from "../../hooks/FadeInAnimation/FadeInAnimation";
 import { newsletterArticles } from "../../objects/NewsletterArticles";
 import speakerImg from "/speaker.png";
+import pairLogo from "/pairLogo.png";
 import useSeoMeta from "../../hooks/useSeoMeta";
 import { buildArticlePageSeo, pageSeo } from "../../seo/pageSeo";
 import ArticleBody from "../ArticleBody/ArticleBody";
@@ -132,7 +133,14 @@ const NewsletterDetails = () => {
                                 {article.authors && article.authors.map((author, index) => (
                                     <div key={index} className="author-card">
                                         <div className="author-compact">
-                                            <img src={speakerImg} alt={author.name} loading="lazy" decoding="async" />
+                                            {author.name === "PAIR Research Team" ? (
+                                                <div className="author-logo">
+                                                    {/* Yanında ekip adı yazdığı için logo dekoratif; yüklenmezse yer metni taşmaz */}
+                                                    <img src={pairLogo} alt="" decoding="async" />
+                                                </div>
+                                            ) : (
+                                                <img src={speakerImg} alt={author.name} loading="lazy" decoding="async" />
+                                            )}
                                             <div className="author-info">
                                                 <h4>{author.name}</h4>
                                                 <p>{author.title}</p>
