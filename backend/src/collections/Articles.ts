@@ -1,6 +1,7 @@
 import type { CollectionConfig } from 'payload'
 
 import { isAdminOrCopywriter, isAdminOrCopywriterOrPublished } from '@/access'
+import { ADMIN_GROUPS } from '@/adminGroups'
 import { slug } from '@/fields/slug'
 import { WARSAW_TIMEZONE } from '@/fields/warsawTimezone'
 import { resetOtherFeaturedArticles } from '@/hooks/resetOtherFeaturedArticles'
@@ -11,6 +12,7 @@ export const Articles: CollectionConfig = {
   slug: 'articles',
   labels: { singular: 'Article', plural: 'Articles' },
   admin: {
+    group: ADMIN_GROUPS.content,
     useAsTitle: 'title',
     defaultColumns: ['title', 'category', 'publishedAt', 'isFeatured', '_status'],
   },

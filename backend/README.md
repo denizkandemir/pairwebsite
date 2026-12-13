@@ -97,7 +97,51 @@ Erişim kuralları `src/access/` altında:
 - `isAdminOrSelf`: admin her kaydı, diğer kullanıcılar yalnızca kendi kaydını görür
 - `isAdminField`: yalnızca admin (alan seviyesi)
 
+- `isAdminOrCopywriterOrPublished`: iki rol taslaklar dahil her kaydı, ziyaretçiler yalnızca yayınlanmışları görür (taslak akışı olan koleksiyonlar)
+
 Yeni koleksiyonlarda bu yardımcıları kullanın.
+
+## Panel menüsü ve site ayarları
+
+Panel metinleri İngilizcedir. Menü üç gruba ayrılır (`src/adminGroups.ts`):
+
+| Grup             | İçindekiler                                  |
+| ---------------- | -------------------------------------------- |
+| `Content`        | Events, Articles, Speakers, Categories       |
+| `Media`          | Images (`media`), Documents                  |
+| `Administration` | Users, Site settings                         |
+
+Grupların menüdeki sırası, `payload.config.ts`'teki `collections` dizisinin sırasından gelir.
+
+**Site settings** (`site-settings` global'i, `src/globals/SiteSettings.ts`): iletişim e-postası (`contactEmail`) ve sosyal medya bağlantıları (`socialLinks`). Her bağlantıda şu alanlar var:
+
+- `platform`: `instagram`, `linkedin`, `facebook`, `email` ya da `other`.
+- `handle`: sitede görünen metin, örneğin `pair.skn`.
+- `url`: `email` için `mailto:` bağlantısı, diğerleri için `https://` adresi.
+
+İkonlar frontend'de platforma göre seçilir; backend SVG saklamaz. Okuma herkese açıktır (`GET /api/globals/site-settings`), güncellemeyi yalnızca `admin` yapabilir.
+
+## Silme koruması
+
+Payload kullanımdaki bir kaydın silinmesini kendisi engellemez. Postgres'te ilişkiler yabancı anahtarlarla tutulur ve silme sırasında sessizce düzeltilir:
+
+- Tekli ilişki ve upload alanları boşalır (`ON DELETE SET NULL`). Alan zorunlu olsa bile boş kalır.
+- `hasMany` ilişkilerde öğe listeden düşer (`ON DELETE CASCADE`).
+
+Bu yüzden aşağıdaki koleksiyonlarda bir `beforeDelete` hook'u (`src/hooks/preventDeleteIfReferenced.ts`) silmeyi engeller:
+
+| Silinen kayıt | Engelleyen kullanım                                      |
+| ------------- | -------------------------------------------------------- |
+| Images        | `events.images`, `speakers.photo`, `articles.coverImage` |
+| Documents     | `articles.document`                                      |
+| Speakers      | `events.speakers`                                        |
+| Categories    | `articles.category`                                      |
+
+- **Sonuç:** silme `409` ile reddedilir. Mesajda kaydın kullanıldığı yerler başlıklarıyla listelenir, örneğin `Events: "…"; Articles: "…"`.
+- **Taslaklar:** hem yayındaki hal hem en son taslak aranır, yani yalnızca taslakta kullanılan bir kayıt da korunur. Eski sürümlerdeki kullanımlar sayılmaz.
+- **Dosyalar:** engellenen silmede dosya da diskten ya da bucket'tan silinmez.
+
+Yeni bir ilişki alanı eklerseniz ilgili koleksiyonun `preventDeleteIfReferenced([...])` listesine de ekleyin.
 
 ## Dosya depolama
 
@@ -162,9 +206,12 @@ src/
 │   ├── Events.ts        # Etkinlikler ve webinarlar (taslak/yayın akışı)
 │   ├── Categories.ts    # Bülten yazısı kategorileri
 │   └── Articles.ts      # Bülten yazıları (taslak/yayın akışı, tek öne çıkan yazı)
-├── fields/              # Ortak alan yardımcıları (URL doğrulama, Varşova saat dilimi)
-├── hooks/               # İlk kullanıcıyı admin yapma, açılışta admin kontrolü, öne çıkan yazıyı tekilleştirme
-├── payload.config.ts    # Koleksiyonlar, eklentiler, CORS/CSRF, yükleme boyutu sınırı
+├── globals/
+│   └── SiteSettings.ts  # İletişim e-postası ve sosyal medya bağlantıları
+├── fields/              # Ortak alan yardımcıları (slug, URL doğrulama, Varşova saat dilimi)
+├── hooks/               # Admin kontrolü, öne çıkan yazıyı tekilleştirme, silme koruması
+├── adminGroups.ts       # Panel menü grupları
+├── payload.config.ts    # Koleksiyonlar, global'ler, eklentiler, CORS/CSRF, yükleme boyutu sınırı
 ├── storage.ts           # Railway Bucket (S3) ayarları
 └── payload-types.ts     # Otomatik üretilir (npm run generate:types)
 tests/

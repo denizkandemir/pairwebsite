@@ -1,12 +1,15 @@
 import type { CollectionConfig } from 'payload'
 
 import { isAdminOrCopywriter } from '@/access'
+import { ADMIN_GROUPS } from '@/adminGroups'
+import { preventDeleteIfReferenced } from '@/hooks/preventDeleteIfReferenced'
 
 // Etkinlik konuşmacıları. Bir konuşmacı birden fazla etkinlikte kullanılabilir.
 export const Speakers: CollectionConfig = {
   slug: 'speakers',
   labels: { singular: 'Speaker', plural: 'Speakers' },
   admin: {
+    group: ADMIN_GROUPS.content,
     useAsTitle: 'name',
     defaultColumns: ['name', 'title', 'affiliation', 'updatedAt'],
   },
@@ -16,6 +19,10 @@ export const Speakers: CollectionConfig = {
     create: isAdminOrCopywriter,
     update: isAdminOrCopywriter,
     delete: isAdminOrCopywriter,
+  },
+  hooks: {
+    // Bir etkinlikte yer alan konuşmacı silinemez
+    beforeDelete: [preventDeleteIfReferenced([{ collection: 'events', field: 'speakers' }])],
   },
   fields: [
     {

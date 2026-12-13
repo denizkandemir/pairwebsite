@@ -12,6 +12,7 @@ import { Speakers } from './collections/Speakers'
 import { Events } from './collections/Events'
 import { Categories } from './collections/Categories'
 import { Articles } from './collections/Articles'
+import { SiteSettings } from './globals/SiteSettings'
 import { ensureAdminExists } from './hooks/ensureAdminExists'
 import { storagePlugin } from './storage'
 
@@ -56,8 +57,27 @@ export default buildConfig({
     importMap: {
       baseDir: path.resolve(dirname),
     },
+    // PAIR markası: logo, ikon ve giriş ekranı satırı (src/components/admin/), renk ve font custom.scss'te
+    components: {
+      graphics: {
+        Logo: '/components/admin/Logo#Logo',
+        Icon: '/components/admin/Icon#Icon',
+      },
+      beforeLogin: ['/components/admin/BeforeLogin#BeforeLogin'],
+    },
+    meta: {
+      // Payload başlığın sonuna boşlukla ekler: "Login – PAIR Admin"
+      titleSuffix: '– PAIR Admin',
+      // Verilince Payload'ın kendi favicon'ları kullanılmaz (public/ altındaki dosyalar)
+      icons: [
+        { rel: 'icon', url: '/favicon.ico' },
+        { rel: 'apple-touch-icon', url: '/apple-touch-icon.png' },
+      ],
+    },
   },
-  collections: [Users, Media, Documents, Speakers, Events, Categories, Articles],
+  // Sıra panel menüsünü belirler: önce Content, sonra Media, en son Administration grubu (adminGroups.ts)
+  collections: [Events, Articles, Speakers, Categories, Media, Documents, Users],
+  globals: [SiteSettings],
   editor: lexicalEditor(),
   secret: process.env.PAYLOAD_SECRET || '',
   typescript: {

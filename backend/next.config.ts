@@ -12,6 +12,9 @@ const nextConfig: NextConfig = {
       {
         pathname: '/api/media/file/**',
       },
+      // Admin paneli logoları (public/); next/image bunları küçültüp optimize eder
+      { pathname: '/pairLogo.png' },
+      { pathname: '/logo.png' },
     ],
   },
   webpack: (webpackConfig) => {

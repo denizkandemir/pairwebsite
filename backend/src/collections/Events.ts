@@ -1,6 +1,7 @@
 import type { CollectionConfig, DateField } from 'payload'
 
 import { isAdminOrCopywriter, isAdminOrCopywriterOrPublished } from '@/access'
+import { ADMIN_GROUPS } from '@/adminGroups'
 import { slug } from '@/fields/slug'
 import { validateUrl } from '@/fields/validateUrl'
 import { WARSAW_TIMEZONE } from '@/fields/warsawTimezone'
@@ -26,6 +27,7 @@ export const Events: CollectionConfig = {
   slug: 'events',
   labels: { singular: 'Event', plural: 'Events' },
   admin: {
+    group: ADMIN_GROUPS.content,
     useAsTitle: 'title',
     defaultColumns: ['title', 'type', 'startDate', '_status'],
   },

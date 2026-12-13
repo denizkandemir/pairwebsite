@@ -1,11 +1,13 @@
 import type { CollectionConfig } from 'payload'
 
 import { hasRole, isAdmin, isAdminField, isAdminOrSelf, ROLES } from '@/access'
+import { ADMIN_GROUPS } from '@/adminGroups'
 import { assignFirstUserAdmin } from '@/hooks/assignFirstUserAdmin'
 
 export const Users: CollectionConfig = {
   slug: 'users',
   admin: {
+    group: ADMIN_GROUPS.administration,
     useAsTitle: 'email',
     defaultColumns: ['email', 'roles', 'updatedAt'],
   },

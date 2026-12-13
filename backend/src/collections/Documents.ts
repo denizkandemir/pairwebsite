@@ -1,12 +1,15 @@
 import type { CollectionConfig } from 'payload'
 
 import { isAdminOrCopywriter } from '@/access'
+import { ADMIN_GROUPS } from '@/adminGroups'
+import { preventDeleteIfReferenced } from '@/hooks/preventDeleteIfReferenced'
 
 // Bülten PDF'leri ve docx öneri dosyaları
 export const Documents: CollectionConfig = {
   slug: 'documents',
   labels: { singular: 'Document', plural: 'Documents' },
   admin: {
+    group: ADMIN_GROUPS.media,
     useAsTitle: 'title',
     defaultColumns: ['title', 'filename', 'mimeType', 'updatedAt'],
   },
@@ -16,6 +19,10 @@ export const Documents: CollectionConfig = {
     create: isAdminOrCopywriter,
     update: isAdminOrCopywriter,
     delete: isAdminOrCopywriter,
+  },
+  hooks: {
+    // Bir yazıya bağlı belge silinemez
+    beforeDelete: [preventDeleteIfReferenced([{ collection: 'articles', field: 'document' }])],
   },
   upload: {
     // Yalnızca PDF ve docx. Payload türü dosya içeriğinden de doğrular,

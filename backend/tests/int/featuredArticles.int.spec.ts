@@ -119,7 +119,8 @@ describe('resetOtherFeaturedArticles', () => {
       file: { data: png, mimetype: 'image/png', name: `featured-test-${runId}.png`, size: png.length },
     })
     created.mediaId = media.id
-  })
+    // Loading Payload (incl. the dev schema push) alone can take ~10 s, vitest's default limit
+  }, 60_000)
 
   afterAll(async () => {
     if (!payload) return

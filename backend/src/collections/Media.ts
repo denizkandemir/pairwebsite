@@ -1,6 +1,8 @@
 import type { CollectionConfig } from 'payload'
 
 import { isAdminOrCopywriter } from '@/access'
+import { ADMIN_GROUPS } from '@/adminGroups'
+import { preventDeleteIfReferenced } from '@/hooks/preventDeleteIfReferenced'
 
 // Tüm boyutlar WebP'ye çevrilir. Yalnızca genişlik verildiği için en-boy oranı korunur;
 // orijinal görsel hedef genişlikten küçükse o boyut büyütülerek üretilmez.
@@ -10,6 +12,7 @@ export const Media: CollectionConfig = {
   slug: 'media',
   labels: { singular: 'Image', plural: 'Images' },
   admin: {
+    group: ADMIN_GROUPS.media,
     useAsTitle: 'alt',
     defaultColumns: ['filename', 'alt', 'updatedAt'],
   },
@@ -19,6 +22,16 @@ export const Media: CollectionConfig = {
     create: isAdminOrCopywriter,
     update: isAdminOrCopywriter,
     delete: isAdminOrCopywriter,
+  },
+  hooks: {
+    // Kullanımdaki görsel silinemez (aksi halde Payload ilişkiyi sessizce boşaltır)
+    beforeDelete: [
+      preventDeleteIfReferenced([
+        { collection: 'events', field: 'images' },
+        { collection: 'speakers', field: 'photo' },
+        { collection: 'articles', field: 'coverImage' },
+      ]),
+    ],
   },
   upload: {
     // Yalnızca raster görseller: JPEG, PNG, WebP, AVIF ve GIF. SVG bilinçli olarak
