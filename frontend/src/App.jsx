@@ -9,6 +9,7 @@ import EventDetailPage from './Pages/EventDetailPage';
 import NewsletterPage from './Pages/NewsletterPage';
 import NewsletterDetailPage from './Pages/NewsletterDetailPage';
 import AboutUsPage from './Pages/AboutUsPage';
+import AdminRedirect from './Components/AdminRedirect/AdminRedirect';
 
 function App() {
 
@@ -25,26 +26,10 @@ function App() {
             <Route path="/events/:id" element={<EventDetailPage />} />
             <Route path="/newsletter" element={<NewsletterPage />} />
             <Route path="/newsletter/:id" element={<NewsletterDetailPage />} />
-            {/* <Route path="/login" element={<LoginPage />} />
-            <Route
-              path="/admin"
-              element={
-                <PrivateRoute>
-                  <AdminPage />
-                </PrivateRoute>
-              }
-            /> */}
-            {/* <Route path="/addEvent" element={<PrivateRoute>
-              <AddEventPage />
-            </PrivateRoute> */}
-            {/* <Route path="/editEvent">
-              <Route path=":path/:routeId" element={
-                <PrivateRoute>
-                  <EditEventPage />
-                </PrivateRoute>
-              } />
-            </Route> */}
           </Route>
+          {/* Layout dışında: yönlendirme sırasında navbar/footer görünmesin */}
+          <Route path="/admin" element={<AdminRedirect />} />
+          <Route path="/login" element={<AdminRedirect />} />
         </Routes>
       </Router>
     </>

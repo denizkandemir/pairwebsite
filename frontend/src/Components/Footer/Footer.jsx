@@ -4,6 +4,8 @@ import schoolLogo from "/schoolLogoWhite.png";
 import pairLogo from "/pairLogo.png";
 import { contactInfo } from "../../objects/ContactInfo";
 
+const adminUrl = import.meta.env.VITE_ADMIN_URL;
+
 const Footer = () => {
 
     return (
@@ -47,7 +49,12 @@ const Footer = () => {
 
                 </div>
 
-             
+                {/* Ekip için yönetim paneli bağlantısı: bilerek küçük ve soluk */}
+                {adminUrl && (
+                    <div className="footer-bottom-row">
+                        <a className="footer-team-login" href={adminUrl} rel="nofollow"> Team login </a>
+                    </div>
+                )}
             </div>
         </>
     )

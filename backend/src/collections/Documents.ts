@@ -5,7 +5,7 @@ import { isAdminOrCopywriter } from '@/access'
 // Bülten PDF'leri ve docx öneri dosyaları
 export const Documents: CollectionConfig = {
   slug: 'documents',
-  labels: { singular: 'Belge', plural: 'Belgeler' },
+  labels: { singular: 'Document', plural: 'Documents' },
   admin: {
     useAsTitle: 'title',
     defaultColumns: ['title', 'filename', 'mimeType', 'updatedAt'],
@@ -28,7 +28,7 @@ export const Documents: CollectionConfig = {
   fields: [
     {
       name: 'title',
-      label: 'Başlık',
+      label: 'Title',
       type: 'text',
       required: true,
     },

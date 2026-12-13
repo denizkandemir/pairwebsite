@@ -4,7 +4,7 @@ import { test, expect } from '@playwright/test'
 // Bu test o yönlendirmenin bozulmadığını doğrular.
 test.describe('Kök adres', () => {
   test('/ adresi yönetim paneline yönlendirir', async ({ page }) => {
-    await page.goto('http://localhost:3000/')
+    await page.goto('http://localhost:3001/')
 
     // Giriş yapılmamışsa panel ayrıca /admin/login'e yönlendirir; ikisi de kabul.
     await expect(page).toHaveURL(/\/admin(\/login)?$/)

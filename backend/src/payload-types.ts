@@ -70,6 +70,10 @@ export interface Config {
     users: User;
     media: Media;
     documents: Document;
+    speakers: Speaker;
+    events: Event;
+    categories: Category;
+    articles: Article;
     'payload-kv': PayloadKv;
     'payload-locked-documents': PayloadLockedDocument;
     'payload-preferences': PayloadPreference;
@@ -80,6 +84,10 @@ export interface Config {
     users: UsersSelect<false> | UsersSelect<true>;
     media: MediaSelect<false> | MediaSelect<true>;
     documents: DocumentsSelect<false> | DocumentsSelect<true>;
+    speakers: SpeakersSelect<false> | SpeakersSelect<true>;
+    events: EventsSelect<false> | EventsSelect<true>;
+    categories: CategoriesSelect<false> | CategoriesSelect<true>;
+    articles: ArticlesSelect<false> | ArticlesSelect<true>;
     'payload-kv': PayloadKvSelect<false> | PayloadKvSelect<true>;
     'payload-locked-documents': PayloadLockedDocumentsSelect<false> | PayloadLockedDocumentsSelect<true>;
     'payload-preferences': PayloadPreferencesSelect<false> | PayloadPreferencesSelect<true>;
@@ -153,7 +161,7 @@ export interface User {
 export interface Media {
   id: number;
   /**
-   * Görseli göremeyenler için kısa açıklama (erişilebilirlik ve SEO).
+   * Short description for people who cannot see the image (accessibility and SEO).
    */
   alt: string;
   caption?: string | null;
@@ -220,6 +228,177 @@ export interface Document {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "speakers".
+ */
+export interface Speaker {
+  id: number;
+  /**
+   * Including academic title, as it should appear on the site. E.g. "Dr. Emilia Kaczmarek".
+   */
+  name: string;
+  /**
+   * E.g. "Assistant Professor of Ethics".
+   */
+  title?: string | null;
+  affiliation?: string | null;
+  bio?: string | null;
+  /**
+   * Type each interest and press Enter.
+   */
+  interests?: string[] | null;
+  photo?: (number | null) | Media;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "events".
+ */
+export interface Event {
+  id: number;
+  title: string;
+  /**
+   * When enabled, the slug will auto-generate from the title field on save and autosave.
+   */
+  generateSlug?: boolean | null;
+  slug: string;
+  type: 'event' | 'webinar';
+  startDate: string;
+  startDate_tz: 'Europe/Warsaw';
+  endDate?: string | null;
+  endDate_tz?: 'Europe/Warsaw' | null;
+  /**
+   * E.g. "Faculty of Psychology, University of Warsaw" or "Online".
+   */
+  location?: string | null;
+  /**
+   * Zoom, Teams, etc. (optional).
+   */
+  onlineUrl?: string | null;
+  organizer?: string | null;
+  /**
+   * Summary shown on event cards. Max 280 characters.
+   */
+  cardText: string;
+  /**
+   * Shorter summary for narrow cards. Max 160 characters.
+   */
+  cardTextShort: string;
+  /**
+   * Main text on the event detail page.
+   */
+  content?: {
+    root: {
+      type: string;
+      children: {
+        type: any;
+        version: number;
+        [k: string]: unknown;
+      }[];
+      direction: ('ltr' | 'rtl') | null;
+      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+      indent: number;
+      version: number;
+    };
+    [k: string]: unknown;
+  } | null;
+  /**
+   * The first image is used as the cover image. Drag to reorder.
+   */
+  images: (number | Media)[];
+  /**
+   * Shown on the site in this order. Drag to reorder.
+   */
+  speakers?: (number | Speaker)[] | null;
+  registration: {
+    mode: 'none' | 'external';
+    /**
+     * E.g. a Luma registration page.
+     */
+    externalUrl?: string | null;
+  };
+  updatedAt: string;
+  createdAt: string;
+  _status?: ('draft' | 'published') | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "categories".
+ */
+export interface Category {
+  id: number;
+  name: string;
+  /**
+   * When enabled, the slug will auto-generate from the title field on save and autosave.
+   */
+  generateSlug?: boolean | null;
+  slug: string;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "articles".
+ */
+export interface Article {
+  id: number;
+  title: string;
+  /**
+   * When enabled, the slug will auto-generate from the title field on save and autosave.
+   */
+  generateSlug?: boolean | null;
+  slug: string;
+  /**
+   * Only one article can be featured at a time. When this article is published as featured, the flag is removed from all others.
+   */
+  isFeatured?: boolean | null;
+  category: number | Category;
+  publishedAt: string;
+  publishedAt_tz: 'Europe/Warsaw';
+  /**
+   * Shown on the site as "X min read".
+   */
+  readTimeMinutes: number;
+  /**
+   * Summary shown on article cards. Max 300 characters.
+   */
+  shortDescription: string;
+  /**
+   * Main text on the article detail page.
+   */
+  content?: {
+    root: {
+      type: string;
+      children: {
+        type: any;
+        version: number;
+        [k: string]: unknown;
+      }[];
+      direction: ('ltr' | 'rtl') | null;
+      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+      indent: number;
+      version: number;
+    };
+    [k: string]: unknown;
+  } | null;
+  coverImage: number | Media;
+  /**
+   * Optional. Shown on the site as a download link.
+   */
+  document?: (number | null) | Document;
+  authors?:
+    | {
+        name: string;
+        title?: string | null;
+        id?: string | null;
+      }[]
+    | null;
+  updatedAt: string;
+  createdAt: string;
+  _status?: ('draft' | 'published') | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "payload-kv".
  */
 export interface PayloadKv {
@@ -253,6 +432,22 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'documents';
         value: number | Document;
+      } | null)
+    | ({
+        relationTo: 'speakers';
+        value: number | Speaker;
+      } | null)
+    | ({
+        relationTo: 'events';
+        value: number | Event;
+      } | null)
+    | ({
+        relationTo: 'categories';
+        value: number | Category;
+      } | null)
+    | ({
+        relationTo: 'articles';
+        value: number | Article;
       } | null);
   globalSlug?: string | null;
   user: {
@@ -394,6 +589,90 @@ export interface DocumentsSelect<T extends boolean = true> {
   height?: T;
   focalX?: T;
   focalY?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "speakers_select".
+ */
+export interface SpeakersSelect<T extends boolean = true> {
+  name?: T;
+  title?: T;
+  affiliation?: T;
+  bio?: T;
+  interests?: T;
+  photo?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "events_select".
+ */
+export interface EventsSelect<T extends boolean = true> {
+  title?: T;
+  generateSlug?: T;
+  slug?: T;
+  type?: T;
+  startDate?: T;
+  startDate_tz?: T;
+  endDate?: T;
+  endDate_tz?: T;
+  location?: T;
+  onlineUrl?: T;
+  organizer?: T;
+  cardText?: T;
+  cardTextShort?: T;
+  content?: T;
+  images?: T;
+  speakers?: T;
+  registration?:
+    | T
+    | {
+        mode?: T;
+        externalUrl?: T;
+      };
+  updatedAt?: T;
+  createdAt?: T;
+  _status?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "categories_select".
+ */
+export interface CategoriesSelect<T extends boolean = true> {
+  name?: T;
+  generateSlug?: T;
+  slug?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "articles_select".
+ */
+export interface ArticlesSelect<T extends boolean = true> {
+  title?: T;
+  generateSlug?: T;
+  slug?: T;
+  isFeatured?: T;
+  category?: T;
+  publishedAt?: T;
+  publishedAt_tz?: T;
+  readTimeMinutes?: T;
+  shortDescription?: T;
+  content?: T;
+  coverImage?: T;
+  document?: T;
+  authors?:
+    | T
+    | {
+        name?: T;
+        title?: T;
+        id?: T;
+      };
+  updatedAt?: T;
+  createdAt?: T;
+  _status?: T;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema

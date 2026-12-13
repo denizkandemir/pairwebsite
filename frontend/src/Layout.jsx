@@ -14,8 +14,6 @@ export function Layout() {
     const location = useLocation();
     const isHomePage = location.pathname === "/";
 
-    const isLogin = location.pathname === "/login";
-
     const [isSidebarOpen, setSidebarOpen] = useState(false);
 
     useSeoMeta({
@@ -50,7 +48,7 @@ export function Layout() {
         <>
          <ScrollToTop/>
             {
-                !isHomePage && !isLogin && (
+                !isHomePage && (
                     <>
                         <div className={isSidebarOpen ? "open-sidebar" : "close-sidebar"}>
                             <Sidebar isSidebarOpen={isSidebarOpen} setSidebarOpen={setSidebarOpen} />

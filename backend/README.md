@@ -17,7 +17,7 @@ cd backend
 cp .env.example .env        # sonra değerleri doldurun (aşağıya bakın)
 npm install
 docker compose up -d db     # PostgreSQL'i arka planda başlatır
-npm run dev                 # http://localhost:3000 → /admin
+npm run dev                 # http://localhost:3001 → /admin
 ```
 
 Veritabanı konteyneri `127.0.0.1:5433` portunu dinler (makinedeki başka bir Postgres ile çakışmasın diye 5432 değil). Veriler `pair_pgdata` volume'unda kalıcıdır.
@@ -31,6 +31,8 @@ Konteyneri durdurmak için `docker compose stop db` kullanın. `docker compose d
 | `POSTGRES_PASSWORD` | Docker'daki Postgres kullanıcısının (`pair`) şifresi. `docker compose` bu değeri `.env`'den okur.                                |
 | `DATABASE_URL`      | Payload'ın bağlandığı adres: `postgres://pair:<POSTGRES_PASSWORD>@127.0.0.1:5433/pair`. Şifre, yukarıdakiyle aynı olmalı.          |
 | `PAYLOAD_SECRET`    | JWT ve şifreleme için gizli anahtar. Uzun ve rastgele olsun, örneğin `openssl rand -hex 32`. Değiştirilirse tüm oturumlar düşer. |
+| `PAYLOAD_PUBLIC_SERVER_URL` | Backend'in dışarıdan erişilen tam adresi, sonda `/` olmadan. API'deki dosya url'leri bununla başlar. Varsayılan `http://localhost:3001`. Canlıda mutlaka ayarlayın. |
+| `FRONTEND_URLS`     | CORS ve CSRF için izin verilen frontend origin'leri, virgülle ayrılmış. Varsayılan yerelde `http://localhost:5173`, canlıda (`NODE_ENV=production`) `https://sknpair.com,https://www.sknpair.com`. |
 | `S3_*`              | Dosya depolama (isteğe bağlı). Ayrıntılar için [Dosya depolama](#dosya-depolama) bölümüne bakın.                                  |
 
 `.env` dosyası git'e eklenmez. Paylaşılması gereken bir değer olursa `.env.example`'ı güncelleyin.
@@ -39,7 +41,7 @@ Konteyneri durdurmak için `docker compose stop db` kullanın. `docker compose d
 
 | Komut                        | Ne yapar                                                                     |
 | ---------------------------- | ---------------------------------------------------------------------------- |
-| `npm run dev`                | Geliştirme sunucusu (http://localhost:3000)                                  |
+| `npm run dev`                | Geliştirme sunucusu (http://localhost:3001)                                  |
 | `npm run devsafe`            | `.next` önbelleğini silip geliştirme sunucusunu başlatır                     |
 | `npm run build`              | Production derlemesi                                                         |
 | `npm start`                  | Derlenmiş uygulamayı çalıştırır                                              |
@@ -66,7 +68,7 @@ npm run payload migrate
 
 ## İlk admin kullanıcısı
 
-1. Boş bir veritabanıyla `npm run dev` çalıştırıp http://localhost:3000 adresini açın.
+1. Boş bir veritabanıyla `npm run dev` çalıştırıp http://localhost:3001 adresini açın.
 2. Payload sizi "ilk kullanıcıyı oluştur" ekranına götürür.
 3. Burada oluşturulan kullanıcı otomatik olarak **admin** olur.
 
@@ -103,7 +105,7 @@ Yüklenen dosyalar iki koleksiyonda tutulur:
 
 | Koleksiyon  | Ne için                                  | Kabul edilen türler | Zorunlu alan |
 | ----------- | ---------------------------------------- | ------------------- | ------------ |
-| `media`     | Görseller                                | `image/*`           | `alt`        |
+| `media`     | Görseller                                | JPEG, PNG, WebP, AVIF, GIF (SVG yok) | `alt` |
 | `documents` | Bülten PDF'leri, docx öneri dosyaları    | PDF, docx           | `title`      |
 
 - **Okuma** herkese açıktır. Oluşturma, güncelleme ve silme `admin` ile `copywriter` rollerine açıktır.
@@ -152,9 +154,17 @@ Bedeli: Her dosya için fazladan bir yönlendirme adımı olur ve imzalı URL'le
 src/
 ├── access/              # Rol tabanlı erişim yardımcıları
 ├── app/(payload)/       # Payload paneli ve REST/GraphQL API rotaları (otomatik, elle düzenlemeyin)
-├── collections/         # Users, Media, Documents
-├── hooks/               # İlk kullanıcıyı admin yapma, açılışta admin kontrolü
-├── payload.config.ts    # Koleksiyonlar, eklentiler, yükleme boyutu sınırı
+├── collections/
+│   ├── Users.ts         # Panel kullanıcıları ve rolleri
+│   ├── Media.ts         # Görseller
+│   ├── Documents.ts     # PDF ve docx dosyaları
+│   ├── Speakers.ts      # Etkinlik konuşmacıları
+│   ├── Events.ts        # Etkinlikler ve webinarlar (taslak/yayın akışı)
+│   ├── Categories.ts    # Bülten yazısı kategorileri
+│   └── Articles.ts      # Bülten yazıları (taslak/yayın akışı, tek öne çıkan yazı)
+├── fields/              # Ortak alan yardımcıları (URL doğrulama, Varşova saat dilimi)
+├── hooks/               # İlk kullanıcıyı admin yapma, açılışta admin kontrolü, öne çıkan yazıyı tekilleştirme
+├── payload.config.ts    # Koleksiyonlar, eklentiler, CORS/CSRF, yükleme boyutu sınırı
 ├── storage.ts           # Railway Bucket (S3) ayarları
 └── payload-types.ts     # Otomatik üretilir (npm run generate:types)
 tests/

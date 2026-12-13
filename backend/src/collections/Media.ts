@@ -8,7 +8,7 @@ const webp = { format: 'webp', options: { quality: 80 } } as const
 
 export const Media: CollectionConfig = {
   slug: 'media',
-  labels: { singular: 'Görsel', plural: 'Görseller' },
+  labels: { singular: 'Image', plural: 'Images' },
   admin: {
     useAsTitle: 'alt',
     defaultColumns: ['filename', 'alt', 'updatedAt'],
@@ -21,8 +21,9 @@ export const Media: CollectionConfig = {
     delete: isAdminOrCopywriter,
   },
   upload: {
-    // Yalnızca görseller. Boyut sınırı payload.config.ts'teki upload.limits'te.
-    mimeTypes: ['image/*'],
+    // Yalnızca raster görseller: JPEG, PNG, WebP, AVIF ve GIF. SVG bilinçli olarak
+    // kabul edilmez (gömülü script içerebilir). Boyut sınırı payload.config.ts'teki upload.limits'te.
+    mimeTypes: ['image/jpeg', 'image/png', 'image/webp', 'image/avif', 'image/gif'],
     focalPoint: true,
     crop: true,
     adminThumbnail: 'thumbnail',
@@ -35,16 +36,16 @@ export const Media: CollectionConfig = {
   fields: [
     {
       name: 'alt',
-      label: 'Alternatif metin',
+      label: 'Alt text',
       type: 'text',
       required: true,
       admin: {
-        description: 'Görseli göremeyenler için kısa açıklama (erişilebilirlik ve SEO).',
+        description: 'Short description for people who cannot see the image (accessibility and SEO).',
       },
     },
     {
       name: 'caption',
-      label: 'Alt yazı',
+      label: 'Caption',
       type: 'text',
     },
   ],
