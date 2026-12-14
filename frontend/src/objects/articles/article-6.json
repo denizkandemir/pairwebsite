@@ -1,0 +1,526 @@
+{
+    "id": 6,
+    "blocks": [
+        {
+            "type": "paragraph",
+            "text": "Use Consensus as a research assistant, not a paper finder. Develop questions, evaluate evidence, map methods, find gaps, and build literature reviews. Five levels, 18 steps, one practice path."
+        },
+        {
+            "type": "paragraph",
+            "text": "Throughout the guide we use one example question: \"Do people trust AI-generated advice differently when they believe it comes from a human?\""
+        },
+        {
+            "type": "heading",
+            "level": 2,
+            "text": "Five levels"
+        },
+        {
+            "type": "list",
+            "ordered": false,
+            "items": [
+                "Level 1, Beginner: Learn to search academic literature.",
+                "Level 2, Intermediate: Find, read, and evaluate papers.",
+                "Level 3, Advanced: Compare methods, spot contradictions.",
+                "Level 4, Researcher: Review literature, find gaps.",
+                "Level 5, Expert: Build evidence matrices, original research."
+            ]
+        },
+        {
+            "type": "heading",
+            "level": 2,
+            "text": "Level 1: Beginner"
+        },
+        {
+            "type": "heading",
+            "level": 3,
+            "text": "Step 1: Create your account"
+        },
+        {
+            "type": "paragraph",
+            "text": "Create an account at Consensus, ideally with your university email. Explore the search bar, results, filters, and saved library."
+        },
+        {
+            "type": "paragraph",
+            "text": "Consensus searches a large academic database and uses AI to synthesise findings from the retrieved papers."
+        },
+        {
+            "type": "heading",
+            "level": 3,
+            "text": "Step 2: Three ways to search"
+        },
+        {
+            "type": "list",
+            "ordered": false,
+            "items": [
+                "Keywords: Exploring a broad topic",
+                "Natural-language questions: Answering a specific research question",
+                "Boolean search: Controlling exactly what literature you retrieve"
+            ]
+        },
+        {
+            "type": "paragraph",
+            "text": "Notice how these become progressively more specific:"
+        },
+        {
+            "type": "quote",
+            "text": "A. AI-generated advice and human trust"
+        },
+        {
+            "type": "quote",
+            "text": "B. Do people trust AI advice less when they know it comes from a machine?"
+        },
+        {
+            "type": "quote",
+            "text": "C. (\"AI advice\" OR \"algorithmic advice\") AND (\"trust\" OR \"reliance\") AND (\"source attribution\" OR \"human label\")"
+        },
+        {
+            "type": "heading",
+            "level": 3,
+            "text": "Step 3: Choose a search effort level"
+        },
+        {
+            "type": "list",
+            "ordered": false,
+            "items": [
+                "Paper Search (Finding individual papers): Use Paper Search when collecting sources.",
+                "Standard (Getting answers and summaries): Use Standard when learning a topic and getting summaries.",
+                "High (Deeper, multi-step research): Use High when investigating a complicated question across many papers."
+            ]
+        },
+        {
+            "type": "paragraph",
+            "text": "Note: Don't automatically use the highest effort for every search. Interface labels may vary by account or version."
+        },
+        {
+            "type": "heading",
+            "level": 2,
+            "text": "Level 2: Intermediate"
+        },
+        {
+            "type": "heading",
+            "level": 3,
+            "text": "Step 4: Write research prompts"
+        },
+        {
+            "type": "paragraph",
+            "text": "A weak search returns generic literature. A structured one returns literature for your question. Build yours from these parts:"
+        },
+        {
+            "type": "paragraph",
+            "text": "Formula: Topic + Population + Independent variable + Dependent variable + Study requirements."
+        },
+        {
+            "type": "paragraph",
+            "text": "Example:"
+        },
+        {
+            "type": "list",
+            "ordered": false,
+            "items": [
+                "Topic: Trust in AI-generated advice",
+                "Population: Adults",
+                "Independent variable: Perceived source (human or AI)",
+                "Dependent variable: Trust in the advice",
+                "Study requirements: Experimental studies, peer-reviewed; or Systematic reviews and meta-analyses; or Correlational studies, peer-reviewed"
+            ]
+        },
+        {
+            "type": "heading",
+            "level": 3,
+            "text": "Step 5: Use advanced filters"
+        },
+        {
+            "type": "list",
+            "ordered": false,
+            "items": [
+                "Publication year",
+                "Study type",
+                "Sample size",
+                "Journal quality",
+                "Field of study"
+            ]
+        },
+        {
+            "type": "paragraph",
+            "text": "Prioritise experimental studies, recent work (last 10 years, given how fast AI is changing), clearly reported samples, and relevant psychology and human-computer interaction journals."
+        },
+        {
+            "type": "paragraph",
+            "text": "Caution: Don't exclude older research. Foundational work on trust in automation often matters more than the latest study."
+        },
+        {
+            "type": "heading",
+            "level": 3,
+            "text": "Step 6: Read the Consensus Meter"
+        },
+        {
+            "type": "paragraph",
+            "text": "The meter shows whether retrieved literature supports, contradicts, or mixes on a yes-or-no question, such as \"Do people trust AI advice less when they know it's from a machine?\" Agreement is not truth. Ten weak online-survey studies should not necessarily outweigh one well-designed experiment."
+        },
+        {
+            "type": "paragraph",
+            "text": "For each meter, check: which studies support the claim, which contradict it, their designs, sample sizes, populations, and whether they test the same question."
+        },
+        {
+            "type": "heading",
+            "level": 3,
+            "text": "Step 7: Investigate individual papers"
+        },
+        {
+            "type": "paragraph",
+            "text": "Caution: Never depend entirely on the AI summary."
+        },
+        {
+            "type": "list",
+            "ordered": false,
+            "items": [
+                "Abstract",
+                "Introduction",
+                "Methodology",
+                "Participants",
+                "Measures",
+                "Results",
+                "Discussion",
+                "Limitations"
+            ]
+        },
+        {
+            "type": "paragraph",
+            "text": "For psychology, knowing how a finding was obtained often matters more than the finding itself. Check how trust was measured (self-report, reliance behaviour, or both) and whether participants actually saw the advice or only read a description of it."
+        },
+        {
+            "type": "heading",
+            "level": 3,
+            "text": "Step 8: Use Study Snapshot"
+        },
+        {
+            "type": "paragraph",
+            "text": "Study Snapshot extracts sample size, design, participants, variables, measures, and main findings. Compare two studies side by side:"
+        },
+        {
+            "type": "paragraph",
+            "text": "Both may report a difference, but they offer different levels of causal evidence and different kinds of trust."
+        },
+        {
+            "type": "list",
+            "ordered": false,
+            "items": [
+                "Study A: Experimental: source label randomly assigned. Study B: Survey: participants recall who gave the advice.",
+                "Study A: Trust measured by reliance on advice. Study B: Trust measured by self-report scale.",
+                "Study A: Advice rated in a lab task. Study B: Advice read as a hypothetical scenario."
+            ]
+        },
+        {
+            "type": "heading",
+            "level": 2,
+            "text": "Level 3: Advanced"
+        },
+        {
+            "type": "heading",
+            "level": 3,
+            "text": "Step 9: Compare several papers"
+        },
+        {
+            "type": "paragraph",
+            "text": "Ask what several papers establish together, not what one says."
+        },
+        {
+            "type": "quote",
+            "text": "Compare research on source labelling and trust in AI-generated advice. Identify: theoretical frameworks; experimental vs correlational approaches; how the AI or human source was operationalised; how trust was measured; whether findings agree; methodological limitations. Present the findings in a comparison table."
+        },
+        {
+            "type": "heading",
+            "level": 3,
+            "text": "Step 10: Investigate contradictions"
+        },
+        {
+            "type": "paragraph",
+            "text": "Don't conclude the literature is unreliable. Ask why studies disagree. Example conflict: one line of work reports \"algorithm aversion\" (people trust humans more), another reports \"algorithm appreciation\" (people trust algorithms more in some tasks), and a third finds no effect of the label."
+        },
+        {
+            "type": "quote",
+            "text": "Identify contradictory findings on whether people trust AI-generated advice less when it is labelled as machine-generated. Explain whether they reflect differences in task type, expertise, stakes, cultural background, measurement of trust, or theoretical assumptions."
+        },
+        {
+            "type": "heading",
+            "level": 3,
+            "text": "Step 11: Trace theory with Citation Graph"
+        },
+        {
+            "type": "paragraph",
+            "text": "Find an important paper, explore citing work, identify foundational research, and follow how a theory has developed. For this topic, trace Nass and Moon (computers as social actors), Lee and See (trust in automation), and Dietvorst and colleagues (algorithm aversion), then follow the research that cites them."
+        },
+        {
+            "type": "paragraph",
+            "text": "Caution: The most cited paper is not necessarily the best paper for your question. Check the exact citation details before using any of these names."
+        },
+        {
+            "type": "heading",
+            "level": 3,
+            "text": "Step 12: Question full text"
+        },
+        {
+            "type": "paragraph",
+            "text": "Upload or select papers in your Library and interrogate them directly:"
+        },
+        {
+            "type": "list",
+            "ordered": false,
+            "items": [
+                "Explain the theoretical framework in simple academic language.",
+                "Did participants actually interact with the advice, or only read a description?",
+                "Were the conclusions justified by the statistical results?",
+                "What alternative explanations could account for these findings?"
+            ]
+        },
+        {
+            "type": "heading",
+            "level": 2,
+            "text": "Level 4: Researcher"
+        },
+        {
+            "type": "heading",
+            "level": 3,
+            "text": "Step 13: Identify research gaps"
+        },
+        {
+            "type": "list",
+            "ordered": false,
+            "items": [
+                "Population: Older adults, or non-English-speaking users, rarely studied",
+                "Methodological: Most studies use hypothetical scenarios, not real decisions",
+                "Theoretical: Trust models don't explain why labels matter in some tasks but not others",
+                "Contextual: Health or financial advice rarely tested compared with entertainment",
+                "Contradiction: Aversion and appreciation findings conflict"
+            ]
+        },
+        {
+            "type": "paragraph",
+            "text": "Note: An AI-identified gap is a candidate, not proof. Verify with further searches."
+        },
+        {
+            "type": "heading",
+            "level": 3,
+            "text": "Step 14: Structure your review by theme"
+        },
+        {
+            "type": "paragraph",
+            "text": "Create one Collection per theme in My Library. Save papers as you find them. This prevents an unorganised pile of PDFs."
+        },
+        {
+            "type": "list",
+            "ordered": false,
+            "items": [
+                "Trust in automation",
+                "Source labelling",
+                "Algorithm aversion and appreciation",
+                "Experimental approaches",
+                "Research gaps"
+            ]
+        },
+        {
+            "type": "heading",
+            "level": 3,
+            "text": "Step 15: Build an evidence matrix"
+        },
+        {
+            "type": "quote",
+            "text": "Create an evidence matrix of the most relevant experimental studies on source labelling (human vs AI) and trust in AI-generated advice. Include author, year, objective, framework, sample size, participants, design, source manipulation, trust measure, findings, limitations, and relevance to my question."
+        },
+        {
+            "type": "paragraph",
+            "text": "Verify every entry against the original paper."
+        },
+        {
+            "type": "heading",
+            "level": 2,
+            "text": "Level 5: Expert"
+        },
+        {
+            "type": "heading",
+            "level": 3,
+            "text": "Step 16: Run a High-effort investigation"
+        },
+        {
+            "type": "paragraph",
+            "text": "Give Consensus an assignment, not a question. Cover theory, experimental evidence, moderators (task type, expertise, stakes), manipulation and measurement methods, conflicting findings, gaps, and recommendations. Ask for peer-reviewed sources and a clear split between established findings and interpretation."
+        },
+        {
+            "type": "heading",
+            "level": 3,
+            "text": "Step 17: Challenge your hypothesis"
+        },
+        {
+            "type": "paragraph",
+            "text": "Most students seek support for their hypothesis. Good researchers seek disconfirmation. For this example, the hypothesis is that people trust AI-generated advice less than identical advice labelled as human-written."
+        },
+        {
+            "type": "quote",
+            "text": "Find empirical evidence challenging the claim that people trust AI-generated advice less than identical human-labelled advice. Identify alternative explanations and conditions where the source label has no effect or reverses."
+        },
+        {
+            "type": "list",
+            "ordered": false,
+            "items": [
+                "Does the task matter?",
+                "Does expertise change reliance?",
+                "Do stakes change the effect?",
+                "Could the label be a demand effect?"
+            ]
+        },
+        {
+            "type": "heading",
+            "level": 3,
+            "text": "Step 18: Pair with a reference manager"
+        },
+        {
+            "type": "paragraph",
+            "text": "Find with Consensus, verify the original, export to Zotero, organise into collections, annotate, and cite the source. Consensus documents integrations with Zotero, Mendeley, and EndNote."
+        },
+        {
+            "type": "heading",
+            "level": 2,
+            "text": "Common mistakes"
+        },
+        {
+            "type": "list",
+            "ordered": false,
+            "items": [
+                "Trusting summaries blindly: AI can miss methodological details and nuance. Read the paper.",
+                "Confusing correlation with causation: A relationship between variables doesn't establish that one causes the other.",
+                "Ignoring contradictory studies: Negative findings, such as \"no effect of the label,\" are evidence too. Keep them in your review.",
+                "Using citations as quality: Highly cited papers aren't automatically methodologically superior.",
+                "Citing AI summaries: Cite the original publication. Verify its findings and DOI."
+            ]
+        },
+        {
+            "type": "heading",
+            "level": 2,
+            "text": "Toolkit"
+        },
+        {
+            "type": "list",
+            "ordered": false,
+            "items": [
+                "Consensus: Find and synthesise research. https://consensus.app/",
+                "Zotero: Manage academic references. https://www.zotero.org/",
+                "Google Scholar: Cross-check and explore citations. https://scholar.google.com/",
+                "PubMed: Biomedical and neuroscience literature. https://pubmed.ncbi.nlm.nih.gov/"
+            ]
+        },
+        {
+            "type": "heading",
+            "level": 2,
+            "text": "A seven-day training plan"
+        },
+        {
+            "type": "heading",
+            "level": 3,
+            "text": "Day 1: Search fundamentals"
+        },
+        {
+            "type": "list",
+            "ordered": false,
+            "items": [
+                "Create an account",
+                "Perform 5 keyword searches",
+                "Perform 5 natural-language searches",
+                "Understand Paper Search and Standard"
+            ]
+        },
+        {
+            "type": "heading",
+            "level": 3,
+            "text": "Day 2: Finding quality literature"
+        },
+        {
+            "type": "list",
+            "ordered": false,
+            "items": [
+                "Explore advanced filters",
+                "Find 10 relevant psychology papers",
+                "Compare experimental and correlational studies",
+                "Use Consensus Meter"
+            ]
+        },
+        {
+            "type": "heading",
+            "level": 3,
+            "text": "Day 3: Understanding research"
+        },
+        {
+            "type": "list",
+            "ordered": false,
+            "items": [
+                "Investigate 5 individual papers",
+                "Extract sample sizes and methods",
+                "Identify limitations",
+                "Use Study Snapshot"
+            ]
+        },
+        {
+            "type": "heading",
+            "level": 3,
+            "text": "Day 4: Critical analysis"
+        },
+        {
+            "type": "list",
+            "ordered": false,
+            "items": [
+                "Compare 5 papers",
+                "Identify conflicting findings",
+                "Explore theoretical frameworks",
+                "Use Citation Graph"
+            ]
+        },
+        {
+            "type": "heading",
+            "level": 3,
+            "text": "Day 5: Literature review"
+        },
+        {
+            "type": "list",
+            "ordered": false,
+            "items": [
+                "Create thematic Collections",
+                "Build an evidence matrix",
+                "Identify potential research gaps",
+                "Use Chat with Full Text"
+            ]
+        },
+        {
+            "type": "heading",
+            "level": 3,
+            "text": "Day 6: Advanced research"
+        },
+        {
+            "type": "list",
+            "ordered": false,
+            "items": [
+                "Run a High-effort investigation",
+                "Challenge your hypothesis",
+                "Investigate alternative explanations",
+                "Develop a structured literature review"
+            ]
+        },
+        {
+            "type": "heading",
+            "level": 3,
+            "text": "Day 7: Independent researcher"
+        },
+        {
+            "type": "list",
+            "ordered": false,
+            "items": [
+                "Develop a research question",
+                "Create a search strategy",
+                "Evaluate the evidence",
+                "Write a short literature review with verified citations"
+            ]
+        },
+        {
+            "type": "quote",
+            "text": "Don't aim to generate a 20-page review with AI. Aim to read a paper critically, understand its statistics, weigh it against competing evidence, and formulate a better question."
+        }
+    ]
+}

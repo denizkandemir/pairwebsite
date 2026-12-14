@@ -3,6 +3,7 @@ import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
 import bannerImg from "/aiBannerImg2.png";
 import Banner from '../Banner/Banner';
+import ArticleCover from '../ArticleCover/ArticleCover';
 import { newsletterArticles } from '../../objects/NewsletterArticles';
 import { allEvents } from '../../objects/Events';
 import useFadeInOnScroll from '../../hooks/FadeInAnimation/FadeInAnimation';
@@ -67,7 +68,7 @@ const Newsletter = () => {
                   <Link to={`/newsletter/${featuredArticle.id}`} className="featured-article">
                     <div className="featured-badge">HIGHLIGHTED ARTICLE</div>
                     <div className="featured-image-container">
-                      <img src={featuredArticle.image} alt={featuredArticle.title} loading="eager" fetchPriority="high" decoding="async" />
+                      <ArticleCover article={featuredArticle} priority />
                     </div>
                     <div className="featured-meta">
                       <span className="featured-category">[{featuredArticle.category}]</span>
@@ -108,7 +109,7 @@ const Newsletter = () => {
                   {displayedArticles.map((article) => (
                     <Link key={article.id} to={`/newsletter/${article.id}`} className="article-card">
                       <div className="article-image">
-                        <img src={article.image} alt={article.title} loading="lazy" decoding="async" />
+                        <ArticleCover article={article} />
                       </div>
                       <div className="article-content">
                         <div className="article-meta">

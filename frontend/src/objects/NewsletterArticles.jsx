@@ -1,11 +1,16 @@
 import articleImg1 from "/articleImg1.jpeg";
 import article1 from "/article1.pdf";
 import suggestionImg1 from "/suggestionImg1.jpeg";
-import suggestion1 from "/suggestion1.docx?url";
+import suggestion1 from "/suggestion1.pdf";
 import articleImg2 from "/articleImg2.jpeg";
 import article2 from "/article2.pdf";
 import suggestionImg2 from "/suggestionImg2.jpeg";
-import suggestion2 from "/suggestion2.docx?url";
+import suggestion2 from "/suggestion2.pdf";
+import suggestion3 from "/suggestion3.pdf";
+import consensusCover from "/consensusCover.jpg";
+import consensusCoverVideo from "/consensusCover.mp4";
+import articleImg3 from "/articleImg3.jpeg";
+import article3 from "/article3.pdf";
 
 export const newsletterArticles = [
     {
@@ -133,7 +138,72 @@ export const newsletterArticles = [
         pdf: suggestion2,
         isFeatured: false,
         authors: [
-            { name: "NotebookLM", title: "" },
+            { name: "PAIR Research Team", title: "" },
+        ]
+    },
+
+    {
+        id: 5,
+        category: "AI in Psychotherapy",
+        readTime: "6 min read",
+        title: "PAIR Research #3: AI Integration in Psychotherapy - Benefits and Risks",
+        datePublished: "2026-12-13",
+        dateModified: "2026-12-13",
+        shortDescription:
+            "This third PAIR literature review looks at how generative AI is entering psychotherapy: continuous care between sessions and support for clinicians on one side, and risks to client agency, mentalization and the therapeutic relationship on the other.",
+        texts: [
+            {
+                id: 1,
+                text: "Generative AI and large language models are quickly finding their way into mental health services, changing the traditional two-person structure of psychotherapy. Rather than asking whether AI can replace therapists, recent research asks how it can complement the clinical process."
+            },
+            {
+                id: 2,
+                text: "This third PAIR literature review brings together recent studies on both sides of the question: AI-enabled continuous care between sessions, support for clinicians in asynchronous therapy and the \"augmented clinician\" model, alongside the paradox of agency, AI sycophancy and the limits of mentalizing without a mind."
+            },
+            {
+                id: 3,
+                text: "Taken together, the evidence points to a clear conclusion: generative AI can strengthen psychotherapy as a hybrid tool under human oversight, but it cannot stand in for the human therapist."
+            }
+        ],
+        date: "12-13-2026",
+        image: articleImg3,
+        pdf: article3,
+        isFeatured: false,
+        authors: [
+            { name: "PAIR Research Team", title: "" },
+        ]
+    },
+
+    {
+        id: 6,
+        category: "Research Tools",
+        readTime: "8 min read",
+        title: "PAIR Recommends: Consensus",
+        datePublished: "2026-12-13",
+        dateModified: "2026-12-13",
+        shortDescription:
+            "Consensus is an AI-powered academic search engine. This step-by-step guide shows how to use it as a research assistant rather than a paper finder: develop questions, evaluate evidence, compare methods, find gaps and build literature reviews.",
+        texts: [
+            {
+                id: 1,
+                text: "Consensus searches a large academic database and uses AI to synthesise findings from the papers it retrieves. Used well, it can do much more than find papers: it can help you develop questions, weigh evidence and build a literature review."
+            },
+            {
+                id: 2,
+                text: "This guide takes you through five levels and 18 steps, from your first search to evidence matrices and challenging your own hypothesis. Every step uses the same example question from psychology and AI research: do people trust AI-generated advice differently when they believe it comes from a human?"
+            },
+            {
+                id: 3,
+                text: "It closes with the most common mistakes, a small research toolkit and a seven-day training plan. The rule throughout: read the original and verify everything."
+            }
+        ],
+        date: "12-13-2026",
+        image: consensusCover,
+        video: consensusCoverVideo,
+        pdf: suggestion3,
+        isFeatured: false,
+        authors: [
+            { name: "PAIR Research Team", title: "" },
         ]
     }
 

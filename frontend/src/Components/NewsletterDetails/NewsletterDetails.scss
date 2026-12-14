@@ -313,6 +313,26 @@
                         transition: all 0.3s;
                     }
 
+                    // PAIR Research Team: yuvarlak lacivert zemin üstünde PAIR logosu
+                    .author-logo {
+                        flex-shrink: 0;
+                        display: flex;
+                        align-items: center;
+                        justify-content: center;
+                        width: 60px;
+                        height: 60px;
+                        border-radius: 50%;
+                        background: linear-gradient(135deg, #060f88 0%, #2684c7 100%);
+                        border: 1px solid rgba(79, 195, 247, 0.3);
+
+                        img {
+                            width: 44px;
+                            height: auto;
+                            border-radius: 0;
+                            object-fit: contain;
+                        }
+                    }
+
                     .author-info {
                         flex: 1;
 
@@ -533,7 +553,7 @@
                 height: 200px;
                 overflow: hidden;
 
-                img {
+                img, video {
                     width: 100%;
                     height: 100%;
                     object-fit: cover;
@@ -558,7 +578,7 @@
                 }
             }
 
-            &:hover .related-article-image img {
+            &:hover .related-article-image img, &:hover .related-article-image video {
                 transform: scale(1.1);
             }
 
