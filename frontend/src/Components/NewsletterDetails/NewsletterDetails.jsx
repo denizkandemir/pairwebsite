@@ -9,6 +9,7 @@ import pairLogo from "/pairLogo.png";
 import useSeoMeta from "../../hooks/useSeoMeta";
 import { buildArticlePageSeo, pageSeo } from "../../seo/pageSeo";
 import ArticleBody from "../ArticleBody/ArticleBody";
+import ArticleCover from "../ArticleCover/ArticleCover";
 
 // Tam metin JSON'ları (scripts/pdf-to-json.mjs çıktısı) ayrı parçalar halinde,
 // yalnızca ilgili makale açıldığında yüklenir
@@ -87,7 +88,7 @@ const NewsletterDetails = () => {
             <div className="article-hero-section fade-in">
                 <div className="article-hero-overlay"></div>
                 <div className="article-hero-image-container">
-                    <img src={article.image} alt={article.title} className="article-hero-img" loading="eager" fetchPriority="high" decoding="async" />
+                    <ArticleCover article={article} className="article-hero-img" priority />
                 </div>
                 <div className="article-hero-badge">
                     <span className="badge-label">{article.category}</span>
@@ -227,7 +228,7 @@ const NewsletterDetails = () => {
                                     className="related-article-card"
                                 >
                                     <div className="related-article-image">
-                                        <img src={relatedArticle.image} alt={relatedArticle.title} loading="lazy" decoding="async" />
+                                        <ArticleCover article={relatedArticle} />
                                         <div className="related-article-category">{relatedArticle.category}</div>
                                     </div>
                                     <div className="related-article-content">

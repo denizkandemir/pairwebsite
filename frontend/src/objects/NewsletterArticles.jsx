@@ -7,6 +7,8 @@ import article2 from "/article2.pdf";
 import suggestionImg2 from "/suggestionImg2.jpeg";
 import suggestion2 from "/suggestion2.pdf";
 import suggestion3 from "/suggestion3.pdf";
+import consensusCover from "/consensusCover.jpg";
+import consensusCoverVideo from "/consensusCover.mp4";
 import articleImg3 from "/articleImg3.jpeg";
 import article3 from "/article3.pdf";
 
@@ -196,7 +198,8 @@ export const newsletterArticles = [
             }
         ],
         date: "12-13-2026",
-        image: suggestionImg2,
+        image: consensusCover,
+        video: consensusCoverVideo,
         pdf: suggestion3,
         isFeatured: false,
         authors: [

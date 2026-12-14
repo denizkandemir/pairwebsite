@@ -100,7 +100,7 @@
             @media(max-width: 480px) {
                 height: 250px;
             }
-            img {
+            img, video {
                 width: 100%;
                 height: 100%;
                 object-fit: cover;
@@ -116,7 +116,7 @@
                 background: linear-gradient(to top, rgba(0, 8, 20, 0.9) 0%, transparent 100%);
             }
         }
-        &:hover .featured-image-container img {
+        &:hover .featured-image-container img, &:hover .featured-image-container video {
             transform: scale(1.05);
         }
         .featured-meta {
@@ -322,7 +322,7 @@
                     transform: translateY(-5px);
                     box-shadow: 0 15px 40px rgba(38, 132, 199, 0.25);
                     border-color: rgba(79, 195, 247, 0.4);
-                    .article-image img {
+                    .article-image img, .article-image video {
                         transform: scale(1.1);
                     }
                     .article-title {
@@ -339,7 +339,7 @@
                         width: 100%;
                         height: 200px;
                     }
-                    img {
+                    img, video {
                         width: 100%;
                         height: 100%;
                         object-fit: cover;
